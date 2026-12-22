@@ -1001,7 +1001,7 @@ mdup(id){const p=`mine/${uid}/tx/`+uidNew();write({[p]:{...S.mine.tx[id],d:ymd()
 const HOUSE=(()=>{const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NM={k:'媽媽',h:'爸爸',c:'小孩',a:'掐比',b:'姆姆'},bn={a:0,b:1};let tab='',hs,LB=null,seenL='',dirty=0;
 const lk={k:{hair:12,hc:1,top:0,tc:2,pc:0,ac:0,sk:1},h:{hair:13,hc:0,top:0,tc:6,pc:9,ac:0,sk:1},c:{hair:9,hc:0,top:1,tc:12,pc:8,ac:0,sk:1,kid:true}};
-const OF={k:[[0,2,0],[4,5,7],[5,1,8],[0,7,8],[0,3,0],[1,0,7],[7,4,1],[0,6,0],[4,1,9]],h:[[0,0,9],[0,6,7],[4,7,6],[0,5,9],[5,0,7],[0,7,8],[4,6,9]]},day={k:1,h:1};
+const OF={k:[[0,2,0],[4,5,7],[5,1,8],[0,7,8],[0,17,1],[0,3,0],[1,0,7],[7,4,1],[0,6,0],[4,1,9],[0,17,1]],h:[[0,0,9],[0,6,7],[8,16,3],[4,7,6],[0,5,9],[5,0,7],[8,16,3],[0,7,8],[4,6,9]]},day={k:1,h:1};
 const dress=()=>{const n=Math.floor((Date.now()+288e5)/864e5);for(const q of'kh')if(day[q]){const[a,b,c]=OF[q][n%OF[q].length];Object.assign(lk[q],{top:a,tc:b,pc:c})}};
 const W=1170,H=2532,CR=[30,760,1140,1440];let box,raf2,lt=0,night=false,bk=0,bend=0,hinted=0;
 const fit=()=>{const vw=innerWidth,vh=innerHeight,w=Math.max(Math.min(vw,640),Math.min(vh*W/H,640)),k=w/W,h=H*k,top=Math.max(vh-h,Math.min(0,vh*.47-1215*k));box={k,left:(vw-w)/2,top:h<vh?(vh-h)/2:top};
@@ -1022,7 +1022,7 @@ const place=()=>{const b=$('bub'),[x,y]=pt(bk),w=b.offsetWidth/2+10,X=Math.max(w
 const loop=t=>{raf2=0;if(tab!=='house'||$('dL').open||document.hidden)return;if(t-lt>30){const dt=lt?Math.min(.06,(t-lt)/1000):0;hs.frame(dt);wx(dt);lt=t;if(bk){if(t>bend){bk=0;$('bub').classList.remove('on')}else place()}}raf2=requestAnimationFrame(loop)};
 const run=()=>{if(!raf2&&hs){lt=0;raf2=requestAnimationFrame(loop)}};document.addEventListener('visibilitychange',run);
 const build=()=>{hs=HL.house($('cv'),{W,H,zoom:8.1,crop:CR});for(const k in lk)hs.set(k,lk[k]);for(const q of'ab')hs.band(q==='b'?1:0,HL.BAND[bn[q]]);const h=new Date().getHours();setN(h>=18||h<6);setS(sea);hs.onfetch=k=>bubble(k,'撿回來了！',2);if(calm){for(const k in hs.P)hs.P[k].until=1e9;for(const d of hs.D)d.until=1e9}};
-const lib=()=>window.HL?Promise.resolve():LB??=new Promise((y,n)=>{const e=document.createElement('script');e.src='house.js?v=8187e985';e.onload=y;e.onerror=()=>{LB=null;n()};document.head.append(e)});
+const lib=()=>window.HL?Promise.resolve():LB??=new Promise((y,n)=>{const e=document.createElement('script');e.src='house.js?v=833329bd';e.onload=y;e.onerror=()=>{LB=null;n()};document.head.append(e)});
 // 跟帳本對起來：米袋、菜園、信箱、裝飾、造型
 const DO=['band','flag','fish','wind','star','bird'],won=()=>DO.slice(0,wins());
 const rat=()=>{const s=stat(ymNow());return s.bud?Math.max(0,(s.bud-s.all)/s.bud):.5};
