@@ -247,6 +247,19 @@ div.cf{position:relative;margin-bottom:4px;height:140px}
 .emv{display:flex;gap:2px}.emv button{width:32px;height:44px;display:grid;place-items:center;color:var(--sub)}.emv button:disabled{opacity:.25}.emv svg{width:18px;height:18px}
 .er{grid-template-columns:44px minmax(0,1fr) auto auto!important}
 .fwb .fam{height:34px;width:auto;border-radius:12px;display:block}.fwb .grp{padding:3px}
+
+/* 統一頁首 */
+header.phd{padding-bottom:14px!important}.thr{display:flex;justify-content:space-between;align-items:center;min-height:36px}.thr h1{font-size:21px;font-weight:600;margin:0;color:#fff}
+.thg{min-height:34px;padding:0 14px;border-radius:17px;border:1.5px solid #ffffff88;color:#fff;font-size:13px;background:none}
+.thm{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;color:#fff;font-size:14px}.thm button{width:40px;height:36px;display:grid;place-items:center;color:#fff}.thm button:disabled{opacity:.3}.thm svg{width:18px;height:18px}
+.thb{color:#fff;margin-top:4px}.thb small{display:block;font-size:13px;opacity:.88;color:#fff}.thb b{display:block;font-size:34px;font-weight:400;line-height:1.2}
+.tht{display:grid;gap:3px;background:#ffffff2e;border-radius:14px;padding:3px;margin-top:12px}.tht button{min-height:38px;border-radius:11px;color:#fff;font-size:13px;text-align:center}.tht .on{background:#fff;color:var(--d);font-weight:600}
+.zl{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px}.zl span:first-child{display:flex;align-items:center;gap:8px}.zl .dia{width:28px;height:28px}
+.tip3{background:#FFF6DD!important}.tip3 ol{margin:6px 0 0 20px;padding:0;line-height:1.9;font-size:13px}
+/* 記一筆緊湊 */
+main.ad .cats{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 0}main.ad .cats button{font-size:11.5px;gap:1px;padding:2px 0}main.ad .fr{width:44px;height:42px;border-radius:13px}main.ad .fr svg{width:34px;height:34px}
+main.ad .ss{min-height:40px;padding:4px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}main.ad .ss button{flex:0 0 auto;min-height:36px;padding:0 14px;max-width:none;border-radius:18px;font-size:13px}
+main.ad .fw{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;text-align:left}main.ad .fw>span{display:inline;margin:0 2px 0 0;white-space:nowrap;font-size:12px}main.ad .fwb{flex-wrap:nowrap;gap:4px;justify-content:flex-start}main.ad .fwb button{min-height:40px;min-width:40px;padding:2px}main.ad .fwb .av{width:28px;height:28px}main.ad .fwb .fam{height:28px}main.ad .fwn{display:none}
 body{font-weight:300;-webkit-font-smoothing:antialiased}#app,#toast,.cfx{zoom:0.9}#app{height:calc(100vh / 0.9);height:calc(100dvh / 0.9);max-width:calc(480px / 0.9)}#app input,#app select,#app textarea{font-size:calc(16px / 0.9)}</style>
 </head>
 <body>
@@ -506,7 +519,7 @@ share(){
   const row=x=>{const b=budgetOf(x,ym),v=s.by[x.id]||0,r=b-v;const st=!b?`<span class="sub">沒有預算</span>`:r<0?`<span class="red b">超過 ${f(-r)}</span>`:r===0?`<span class="green m" style="display:inline-flex;gap:4px;align-items:center">${TICK(16)}已付</span>`:v===0?'<span class="m">還沒付</span>':`<span class="sub">剩 ${f(r)}</span>`;
     return`<button class="li tx" data-a="pay:${x.id}">${cir(x,38)}<span>${esc(x.n)}<small>${f(v)}${b?' / '+f(b):''}${x.due?`，${x.due} 日繳`:''}</small>${bar(v,b,r<0&&b?'var(--r)':CK[ick(x)][1],4)}</span><span class="s">${st}</span></button>`;};
   const grp=w=>{const a=liveItems().filter(x=>x.w===w);return`<section><div class="who ${w}"><b>${NAME[w]}</b><span>${w==='b'?'兩個人都會付，預算 '+f(s.bw.b):`這個月付了 ${f(s.who[w])}，負責 ${f(s.bw[w])}`}</span></div>${a.map(row).join('')||NO('find','沒有項目')}</section>`;};
-  return head('誰負責什麼',go('items','編輯項目'))+`<main>${line('go:plan','分期和年繳',`這個月 ${f(sum(pl,'now'))}`)}${items().length?grp('h')+grp('k')+(liveItems().some(x=>x.w==='b')?grp('b'):''):'<button class="btn" data-a="go:items">先設定項目和預算</button>'}<p class="sub s">點一個項目，就能直接記那一項。</p></main>`+nav('home');
+  return MH('share',ui.ym||ymNow()).replace('</h1><i></i>','</h1><button class="thg" data-a="go:items">分類設定</button>')+`<main>${line('go:plan','分期付款',`這個月 ${f(sum(pl,'now'))}`)}${items().length?grp('h')+grp('k')+(liveItems().some(x=>x.w==='b')?grp('b'):''):'<button class="btn" data-a="go:items">先設定項目和預算</button>'}<p class="sub s">點一個項目，就能直接記那一項。</p></main>`+nav('home');
 },
 items(){
   if(!ui.E){const a=liveItems();ui.E=(a.length?a:DEFAULT_ITEMS.map(([n,w],i)=>({id:'i'+(i+1),n,w,h:{}}))).map(x=>({id:x.id,n:x.n,w:x.w,b:String(budgetOf(x,ymNow())||''),due:String(x.due||''),ic:x.ic||'',sub:x.sub??null}));ui.gone=[];ui.ip=null;}
@@ -518,7 +531,7 @@ items(){
 plan(){
   const ym=ymNow(),a=plans(ym),one=t=>{const i=ymDiff(ym,t.d.slice(0,7))+1,sp=t.t==='split',dots=t.n<=24?`<span class="dots" style="grid-template-columns:repeat(12,1fr)">${Array.from({length:t.n},(_,q)=>`<i class="${q<i?'on':''}"></i>`).join('')}</span>`:bar(i,t.n,col(t.w),8);return`<button class="plan" data-a="edit:${t.id}"><span class="row"><span class="row" style="justify-content:flex-start">${cir(itm(t.c),38)}<span class="b" style="font-size:17px">${esc(t.m||itemName(t.c))}</span></span><span class="num" style="font-size:22px">${f(t.now)}</span></span>${dots}<span class="row s sub"><span>${NAME[t.w]}，第 ${i} ${sp?'期，共 '+t.n+' 期':'個月，共 '+t.n+' 個月'}</span><span>${sp?'還有 '+f(t.left):'總共 '+f(t.a)}</span></span></button>`;};
   const A=a.filter(t=>t.t==='split'),B=a.filter(t=>t.t!=='split');
-  return head('分期和年繳',go('share','回分工'))+`<main><div class="chips c2"><div><div class="sub">這個月算進家用</div><div class="num" style="font-size:32px">${f(sum(a,'now'))}</div></div><div><div class="sub">分期還沒付完</div><div class="num" style="font-size:32px">${f(sum(A,'left'))}</div></div></div>
+  return head('分期付款',go('keep','回帳單'))+`<main><div class="chips c2"><div><div class="sub">這個月算進家用</div><div class="num" style="font-size:32px">${f(sum(a,'now'))}</div></div><div><div class="sub">分期還沒付完</div><div class="num" style="font-size:32px">${f(sum(A,'left'))}</div></div></div>
   <h2>分期付款</h2>${A.map(one).join('')||'<p class="sub">目前沒有分期</p>'}<h2>一次繳，分攤到每個月</h2>${B.map(one).join('')||'<p class="sub">目前沒有</p>'}<p class="sub s">記一筆的時候，按「更多」，就會出現在這裡。</p></main>`+nav('home');
 },
 inbox(){
@@ -537,7 +550,7 @@ inbox(){
 bills(){
   const cs=cards(),b=bills(),y=ymNow(),now=b.filter(x=>x.d.slice(0,7)===y),nx=b.filter(x=>x.d.slice(0,7)>y),q=cs.map(c=>({...c,...cardNow(c)})),t=sum(q.map(x=>x.cur));
   const H=62,h=cs.length?cs.length*H+74:0;
-  return`<header>${go('home','回首頁')}${go('card','加一張卡')}</header><main><h1>${cs.length?`這期刷了 ${f(t)}`:'要繳的和信用卡'}</h1>
+  return`${TH({t:'帳單',r:'<button class="thg" data-a="go:card">加一張卡</button>',lab:cs.length?'這期信用卡一共刷了':'還沒有加信用卡',num:cs.length?f(t):'',tabs:BTABS,on:'bills'})}<main>
   ${cs.length?`${cstack(q)}`:'<p class="sub">加上信用卡，記帳時選「刷哪張卡」，這裡就會算出這期刷了多少、幾號要繳。</p><button class="btn o" data-a="go:card">加一張卡</button>'}
   ${line('go:years','年繳和預存',(q=>q.total?q.rate?'每月先存 '+f(q.rate):'存夠了':'保險、車險')(yplan()))}
   <div class="row hd"><h2>${+y.slice(5)} 月要繳的</h2><span class="sub s">${(n=>n?`還有 ${n} 筆`:'都繳好了')(now.filter(x=>!x.ok&&(x.k==='i'||x.a)).length)}</span></div>
@@ -555,7 +568,7 @@ card(){
 },
 goals(){
   const a=goals(),y=ymNow(),inn=a.reduce((t,x)=>t+sum(list(x.log).filter(q=>q.d.startsWith(y))),0),cell=[...a,null],rows=[];for(let i=0;i<cell.length;i+=2)rows.push(cell.slice(i,i+2));
-  return`<header><h1>存錢罐</h1>${go('home','回首頁')}</header><main><p class="sub">這個月放進去 ${f(inn)}</p>
+  return head('存錢罐',go('home','回首頁'))+`<main><p class="sub">這個月放進去 ${f(inn)}</p>
   ${rows.map(r=>`<div class="shelf"><div class="sj">${r.map(x=>x?`<button data-a="goal:${x.pv}:${x.id}" aria-label="${esc(x.n)}">${jar(x.g?x.s/x.g:0,x.i)}</button>`:`<button data-a="gnew" aria-label="放一個新的"><svg width="122" height="112" viewBox="0 0 130 120" aria-hidden="true"><path d="M20 34C6 66 12 112 48 112h34c36 0 42-46 28-78q-45-12-90 0z" fill="none" stroke="#5F6A63" stroke-width="3" stroke-dasharray="7 7"/><path d="M65 54v36M47 72h36" stroke="var(--d)" stroke-width="5"/></svg></button>`).join('')}</div><i></i><div class="sl">${r.map(x=>x?`<span><b>${esc(x.n)}</b>${f(x.s)}${x.g?' / '+f(x.g):''}<small>${x.g&&x.s>=x.g?'存到了':x.pv?'只有你看得到':'兩個人一起存'}</small></span>`:`<span class="green">放一個新的</span>`).join('')}</div></div>`).join('')}
   <p class="sub s">小屋的菜園會跟著第一個存錢罐長大，存滿就收成。放進存錢罐不算花費。</p></main>`+nav('home');
 },
@@ -573,7 +586,7 @@ gform(){
 },
 claim(){
   const a=claims('new'),w=claims('wait'),o=[...a,...w],dn=claims('done').reverse().slice(0,10);if(!ui.sel)ui.sel=new Set(a.map(x=>x.id));const sel=a.filter(x=>ui.sel.has(x.id)),by=q=>f(sum(sel.filter(x=>x.w===q)));
-  return`<header>${go('home','回首頁')}<button class="link" data-a="new:shop">記一筆代墊</button></header><main>
+  return`${TH({t:'帳單',r:'<button class="thg" data-a="new:shop">記一筆代墊</button>',lab:'店裡代墊，還沒請款',num:f(sum(claims('new'))),tabs:BTABS,on:'claim'})}<main>
   <section class="rc"><h1>店裡請款單</h1><p class="sub">${+ymNow().slice(5)} 月 ${+ymd().slice(8)} 日</p>
   ${a.map(x=>{const n=days(ymd(),x.d),on=ui.sel.has(x.id);return`<div class="ri"><button data-a="tick:${x.id}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?TICK(18):''}</span><span>${esc(x.m||'沒有寫')}<small class="${n>=7?'red':''}">${NAME[x.w]} 先付，${n>0?`放 ${n} 天了`:'今天'}${x.bill?'':'，沒發票'}</small></span></button><span class="v">${f(x.a)}</span><button class="link" data-a="cedit:${x.id}" aria-label="修改 ${esc(x.m)}">改</button></div>`;}).join('')||NO('rest','都請款了，沒有漏掉的')}
   ${a.length?`<div class="row" style="padding-top:14px;align-items:flex-end"><span>合計</span><span class="num" style="font-size:38px">${f(sum(sel))}</span></div><div class="row sub s"><span>還 KaKa ${by('k')}</span><span>還 Jen ${by('h')}</span></div>`:''}</section>
@@ -584,7 +597,7 @@ claim(){
 },
 set(){
   return head('設定',go('home','回首頁'))+`<main><section class="card col"><h2>${DEMO?'目前是試用版':'你是 '+NAME[me]}</h2>${DEMO?`<p class="sub">資料只存在這支手機的瀏覽器，Jen 那邊看不到。可以切換看看兩個人各自的畫面：</p><div class="chips c2"><button class="chip k ${me==='k'?'on':''}" data-a="as:k">KaKa 的畫面</button><button class="chip h ${me==='h'?'on':''}" data-a="as:h">Jen 的畫面</button></div><div class="chips c2"><button class="chip" data-a="demo:0">放回範例資料</button><button class="chip" data-a="demo:1">清空重來</button></div>`:`<p class="sub">${esc(auth?.au.currentUser?.email||'')}</p><button class="chip" data-a="logout">登出</button>`}</section>
-  <button class="strip" data-a="go:items"><span>分類設定</span><span class="s">名稱、小分類、順序</span></button><button class="strip" data-a="go:auto"><span>刷卡自動帶入</span><span class="s">看步驟</span></button><button class="strip" data-a="go:inv"><span>載具發票匯入</span><span class="s">看步驟</span></button>
+  <button class="strip" data-a="go:items"><span>分類設定</span><span class="s">名稱、小分類、順序</span></button><button class="strip" data-a="go:cover"><span>換我的顏色</span><span class="s">只換你自己的</span></button><button class="strip" data-a="go:auto"><span>刷卡自動帶入</span><span class="s">看步驟</span></button><button class="strip" data-a="go:inv"><span>載具發票匯入</span><span class="s">看步驟</span></button>
   ${DEMO?'<button class="strip" data-a="go:setup"><span>正式啟用，兩支手機同步</span><span class="s">看步驟</span></button>':''}
   <button class="strip" data-a="csv"><span>匯出家用紀錄（Excel 可開）</span><span class="s">下載</span></button>
   <section class="card col"><h2>家人生日</h2><p class="sub s">當天小屋會有蛋糕和氣球。</p><div class="chips c3">${[['k','媽媽'],['h','爸爸'],['c','小孩']].map(([k,n])=>`<label class="fl">${n}<input data-c="bd:${k}" placeholder="月/日" maxlength="5" value="${bdTxt(k)}"></label>`).join('')}</div></section>
@@ -797,8 +810,8 @@ function skin(pg,was){theme();tbar(pg);xtra(pg);const e=document.getElementById(
   if((pg==='home'||pg==='list')&&!hintSw){const q=e.querySelector('.swp .rw');if(q){hintSw=1;q.animate([{transform:'none'},{transform:'translateX(-34px)'},{transform:'none'}],{duration:900,delay:1300,easing:'cubic-bezier(.22,.8,.24,1)'});}}}
 function spark(){if(calm)return;for(let i=0;i<7;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 20 20');e.setAttribute('class','sp');e.innerHTML='<path d="M10 0q1.500 8.500 10 10-8.500 1.500-10 10-1.500-8.500-10-10 8.500-1.500 10-10z"/>';const a=i/7*6.28;e.style.cssText=`--x:${Math.cos(a)*120}px;--y:${Math.sin(a)*62}px;animation-delay:${i*.04}s`;document.body.append(e);setTimeout(()=>e.remove(),1500);}}
 
-const TAB={home:'home',mine:'home',list:'home',set:'home',cover:'home',month:'month',cat:'month',share:'month',items:'month',plan:'month',keep:'keep',bills:'keep',goals:'keep',goal:'keep',claim:'keep',years:'keep',house:'house'};
-const NV={home:['首頁','<path class="fl" d="M5 4.300q7-.5 14 0l-.1 15.500q-7 .5-13.800 0zM8.800 9.200h6.300M8.800 13.300h4.300"/>'],month:['花費','<path class="fl" d="M12 3.500a8.500 8.500 0 1 0 8.500 8.500H12z"/><path d="M15.500 3.800a8.500 8.500 0 0 1 4.700 4.700h-4.700z"/>'],keep:['繳和存','<path class="fl" d="M8 7.500v2C5.500 11 4.700 13 4.800 15.500c0 3 1.500 4.500 4 4.500h6.600c2.500 0 4-1.700 4-4.500 0-2.700-.9-4.700-3.300-6v-2M7 4q5-.5 10 0v3.300q-5 .4-10 0z"/>'],house:['小屋','<path class="fl" d="M4 11.300Q8 8 12 4.300q4 3.500 8 7.200M6 10v10q6 .4 12 0V10"/>']};
+const TAB={home:'home',mine:'home',set:'home',cover:'home',goals:'home',goal:'home',items:'home',newcat:'home',list:'month',month:'month',cat:'month',share:'month',plan:'keep',keep:'keep',bills:'keep',card:'keep',claim:'keep',years:'keep',house:'house'};
+const NV={home:['首頁','<path class="fl" d="M5 4.300q7-.5 14 0l-.1 15.500q-7 .5-13.800 0zM8.800 9.200h6.300M8.800 13.300h4.300"/>'],month:['明細','<path class="fl" d="M12 3.500a8.500 8.500 0 1 0 8.500 8.500H12z"/><path d="M15.500 3.800a8.500 8.500 0 0 1 4.700 4.700h-4.700z"/>'],keep:['帳單','<path class="fl" d="M8 7.500v2C5.500 11 4.700 13 4.800 15.500c0 3 1.500 4.500 4 4.500h6.600c2.500 0 4-1.700 4-4.500 0-2.700-.9-4.700-3.300-6v-2M7 4q5-.5 10 0v3.300q-5 .4-10 0z"/>'],house:['小屋','<path class="fl" d="M4 11.300Q8 8 12 4.300q4 3.500 8 7.200M6 10v10q6 .4 12 0V10"/>']};
 nav=()=>{const on=TAB[ui.page]||'home',n=k=>`<button data-a="go:${k}" class="${k===on?'on':''}"${k===on?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${NV[k][1]}</svg>${NV[k][0]}</button>`;return`<nav aria-label="主選單">${n('home')}${n('month')}<button class="add" aria-label="記一筆" data-a="new:${ui.page==='mine'?'mine':'home'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>${n('keep')}${n('house')}</nav>`;};
 
 // 一天一張卡，往左滑可以修改、複製、刪除
@@ -812,6 +825,10 @@ const sw=(t,k,h)=>`<div class="swp"><button class="rw" data-a="${k}edit:${t.id}"
 const byDay=(a,k='')=>{const g={};a.forEach(t=>(g[t.d]??=[]).push(t));return Object.entries(g).map(([d,r])=>`<div class="dg"><p class="dh2">${dayT(d)}<span><i>支</i>${f(sum(r))}</span></p><section class="sl2">${r.map(t=>sw(t,k,k?`<span class="kic">${raw('other',46)}</span><span><b>${esc(t.m||'沒有寫')}</b></span><span class="v">${f(t.a)}<small>${esc(payName(t))}</small></span>`:rowIn(t))).join('')}</section></div>`).join('');};
 const newest=a=>a.sort((x,y)=>x.d===y.d?(y.at||0)-(x.at||0):x.d<y.d?1:-1);
 
+const CHV=d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d<0?'M10 3L5 8l5 5':'M6 3l5 5-5 5'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>`;
+const MTABS=[['cat','分類','msub:cat'],['cal','月曆','msub:cal'],['list','每一筆','go:list'],['share','分工','go:share']],BTABS=[['keep','要繳的','go:keep'],['bills','信用卡','go:bills'],['claim','店裡代墊','go:claim']];
+const TH=o=>{const ym=o.ym,yr=ym&&ym.slice(0,4);return`<header class="kh phd"><div class="thr"><h1>${o.t}</h1>${o.r||'<i></i>'}</div>${ym?`<div class="thm"><button data-a="ym:-1" aria-label="上個月">${CHV(-1)}</button><b>${yr} 年 ${+ym.slice(5)} 月</b><button data-a="ym:1" aria-label="下個月"${ym>=ymNow()?' disabled':''}>${CHV(1)}</button></div>`:o.mo?`<div class="thm"><b>${o.mo}</b></div>`:''}${o.lab?`<div class="thb"><small>${o.lab}</small><b${o.dn?` data-n="${o.dn}"`:''}>${o.num}</b>${o.sub?`<small>${o.sub}</small>`:''}</div>`:''}${o.tabs?`<div class="tht" style="grid-template-columns:repeat(${o.tabs.length},1fr)">${o.tabs.map(([k,l,a])=>`<button data-a="${a}" class="${k===o.on?'on':''}" aria-pressed="${k===o.on}">${l}</button>`).join('')}</div>`:''}</header>`;};
+const MH=(on,ym)=>{const s=stat(ym),o=stat(ymAdd(ym,-1)),c=s.all-o.all;return TH({t:'明細',ym,lab:`${+ym.slice(5)} 月家用花了`,num:f(s.all),sub:o.all?`比上個月${c>=0?'多':'少'} ${f(Math.abs(c))}`:'',tabs:MTABS,on});};
 const topBar=(m,s)=>`<header class="kh"><div class="kt"><button data-a="go:cover"><i class="mb"></i>${m?'零用':'家用'}</button><b>${+ymNow().slice(5)} 月</b><button data-a="go:set" class="fc">${AV.k}${m?'':AV.h+AV.c}<span>設定</span></button></div><div class="ktw"><button data-a="go:home" class="${m?'':'on'}" aria-pressed="${!m}"><span>家用花了</span><b data-n="u:${s.all}">${f(s.all)}</b></button><button data-a="go:mine" class="${m?'on':''}" aria-pressed="${!!m}"><span>我的零用</span>${m?`<b>${f(sum(myTx(ymNow())))}</b>`:`<b class="pk"><img class="dia" src="${FX.d0}" alt="">點開看</b>`}</button></div></header>`;
 function budCard(t,b,v,say,set){const n=dim(ymNow())-Number(ymd().slice(8))+1,r=b-v,pc=b?Math.min(100,v/b*100):0;return`<section class="bg2"><div class="row"><h2>${t}</h2>${set}</div>${b?`<div class="st3"><div><small>${r<0?'超過':'還剩'}</small><b class="big ${r<0?'red':''}">${f(Math.abs(r))}</b></div><div><small>一天可以花</small><b>${f(Math.max(0,r/n))}</b></div><div><small>還有</small><b>${n} 天</b></div></div><div class="pb"><i style="width:${pc}%${r<0?';background:var(--r)':''}"></i><span class="ami" style="left:${Math.max(6,Math.min(94,pc))}%">${AMF(v/b)}</span></div><div class="row s sub"><span>花了 ${Math.round(v/b*100)}%</span></div>`:''}<p class="amis" aria-live="polite">${esc(say)}</p></section>`;}
 const tile=(a,k,t,v,red)=>`<button data-a="${a}">${fnI(k)}${t}<b class="${red?'red':''}">${v}</b></button>`;
@@ -819,34 +836,33 @@ const tile=(a,k,t,v,red)=>`<button data-a="${a}">${fnI(k)}${t}<b class="${red?'r
 Object.assign(P,{
 home(){
   const ym=ymNow(),s=stat(ym),ib=inbox().out.length,cn=claims('new'),cw=claims('wait'),gs=goals().filter(x=>!x.pv),g=gs.find(x=>x.g),up=upcoming().filter(x=>!x.nx),so=dueIn(7).slice(0,3),q=needs().length,hb=S.home.house?.bd,rec=newest(list(S.home.tx).filter(t=>t.d<=ymd())).slice(0,8),old=cn.length?Math.max(...cn.map(x=>days(ymd(),x.d))):0;
-  return topBar(0,s)+`<main>${budCard('這個月的預算',s.bud,s.all,ami(s,s.bud-s.all),s.bud?`<button class="link" data-a="go:items">${f(s.bud)}</button>`:'')}
+  const r=s.bud-s.all;
+  return TH({t:'首頁',r:'<button class="thg" data-a="go:set">設定</button>',mo:`${ymNow().slice(0,4)} 年 ${+ymNow().slice(5)} 月`,lab:s.bud?(r<0?'這個月家用超過預算':'這個月家用還能花'):'這個月家用花了',num:f(s.bud?Math.abs(r):s.all),sub:s.bud?`預算 ${f(s.bud)}，已經花了 ${f(s.all)}`:'',dn:'u:'+s.all})+`<main>${tipCard()}<button class="zl" data-a="go:mine"><span><img class="dia" src="${FX.d0}" alt="">我的零用</span><span class="s">只有你看得到，點開看</span></button>${budCard('這個月的預算',s.bud,s.all,ami(s,s.bud-s.all),s.bud?`<button class="link" data-a="go:items">${f(s.bud)}</button>`:'')}
   ${s.bud?'':line('go:items','先填每個項目的每月預算','去填')}
-  <section class="g4">${tile('go:bills','due','要繳',up.length?up.length+' 筆':'都好了',so.length)}${tile('go:claim','rec','代墊',f(sum(cn.length?cn:cw)),old>=7)}${tile('go:goals','jar','存錢',g?Math.floor(g.s/g.g*100)+'%':gs.length?f(sum(gs,'s')):'放一個')}${tile('fix','pen','補細項',q?q+' 筆':'都好了')}</section>
+  <section class="g4">${tile('go:keep','due','要繳',up.length?up.length+' 筆':'都好了',so.length)}${tile('go:claim','rec','代墊',f(sum(cn.length?cn:cw)),old>=7)}${tile('go:goals','jar','存錢罐',g?Math.floor(g.s/g.g*100)+'%':gs.length?f(sum(gs,'s')):'放一個')}${tile('fix','pen','沒寫細項',q?q+' 筆':'都好了')}</section>
   ${ib?line('go:inbox',`刷卡、載具有 ${ib} 筆等你確認`,'去看看'):''}
   ${so.length?'<section class="due">'+so.map(x=>`<button class="li two" data-a="go:bills"><span>${esc(x.n)}<small class="red">${(n=>x.k==='y'?x.tx:n<0?`過了 ${-n} 天`:n?`再 ${n} 天`:'今天要繳')(days(x.d,ymd()))}</small></span><b>${x.a?f(x.a):''}</b></button>`).join('')+'</section>':''}
-  ${rec.length?byDay(rec)+'<button class="btn o" data-a="go:list">看全部紀錄</button>':NO('book','還沒有紀錄，按下面的「記一筆」開始。')}
+  ${rec.length?byDay(rec)+'<button class="btn o" data-a="go:list">看這個月每一筆</button>':NO('book','還沒有紀錄，按下面的「記一筆」開始。')}
   ${hb&&Object.values(hb).some(Boolean)?'':line('go:set','填家人生日，當天小屋會有蛋糕','去填')}</main>`+nav();
 },
 mine(){
   const a=myTx(ymNow()),b=Number(S.mine.budget)||0,v=sum(a),pg=goals().filter(x=>x.pv);
-  return topBar(1,stat(ymNow()))+`<main>${budCard('我的零用',b,v,b?v>b?'這個月超過了，先休息一下。':'慢慢花，剩下的可以放進存錢罐。':`這個月花了 ${f(v)}。填上每個月零用，就會算還能花多少。`,`<span class="sub s">只有你看得到</span>`)}
+  return TH({t:'我的零用',r:'<button class="thg" data-a="go:home">回家用</button>',mo:`${ymNow().slice(0,4)} 年 ${+ymNow().slice(5)} 月`,lab:'這個月零用花了',num:f(v),sub:'只有你看得到'})+`<main>${budCard('我的零用',b,v,b?v>b?'這個月超過了，先休息一下。':'慢慢花，剩下的可以放進存錢罐。':`這個月花了 ${f(v)}。填上每個月零用，就會算還能花多少。`,`<span class="sub s">只有你看得到</span>`)}
   <label class="card row"><span>每個月零用</span><input inputmode="numeric" placeholder="金額" style="width:130px;text-align:right" data-c="mb" value="${b||''}"></label>
   ${pg.length?`<section><div class="row hd"><h2>我的存錢罐</h2>${go('goals','看全部')}</div><div class="mini">${pg.map(x=>`<button data-a="goal:1:${x.id}">${jar(x.g?x.s/x.g:0,x.i,58)}<span>${esc(x.n)}</span><small>${x.g?Math.floor(x.s/x.g*100)+'%':f(x.s)}</small></button>`).join('')}</div></section>`:''}
   ${a.length?byDay(a,'m'):NO('book','這個月還沒有紀錄')}</main>`+nav();
 },
-list(){const ym=ui.ym||ymNow(),a=newest(list(S.home.tx).filter(t=>t.d.startsWith(ym)));return head('全部紀錄',go('home','回首頁'))+`<main>${ymBar(ym)}${byDay(a)||NO('book','這個月還沒有紀錄')}<p class="sub s" style="padding:0 6px">往左滑可以修改、複製、刪除。</p></main>`+nav();},
+list(){const ym=ui.ym||ymNow(),a=newest(list(S.home.tx).filter(t=>t.d.startsWith(ym)));return MH('list',ym)+`<main>${byDay(a)||NO('book','這個月還沒有紀錄')}<p class="sub s" style="padding:0 6px">往左滑可以修改、複製、刪除。</p></main>`+nav();},
 cover(){return head('換封面',go('home','回首頁'))+`<main><p class="sub" style="padding:0 6px">只換你自己的，${NAME[me==='k'?'h':'k']} 那邊不會變。</p><div class="cvs">${CV.map((x,i)=>`<button data-a="cv:${i}" aria-pressed="${i===cvN()}"><span class="bk" style="--c:${x[1]}">${raw(x[4],60)}</span>${x[0]}</button>`).join('')}</div></main>`+nav();},
 keep(){
   const y=ymNow(),b=bills().filter(x=>x.d.slice(0,7)<=y||x.k==='y'),up=b.filter(x=>!x.ok&&(x.k==='i'||x.a>0)),t=sum(up),cn=claims('new'),cw=claims('wait'),gs=goals(),q=yplan();
-  return`<header class="kh ks"><div class="kt"><i></i><b>繳和存</b><i></i></div><p>${up.length?`還要繳 ${up.length} 筆`:'都繳好了'}</p><div class="hg" data-n="due:${t}">${f(t)}</div></header><main>
-  <div class="row hd2"><h2>要繳的</h2>${go('bills','信用卡、全部')}</div>${b.length?`<div class="tls">${b.map(billRow).join('')}</div>`:`<button class="empty" data-a="go:items">填上每月幾號要繳，這裡會提醒你們</button>`}
-  <div class="row hd2"><h2>店裡代墊</h2>${go('claim',cn.length?'去請款':'打開')}</div>${cn.length?`<section class="sl2">${cn.slice(0,3).map(x=>{const n=days(ymd(),x.d);return`<button class="rw" data-a="cedit:${x.id}"><span class="kic">${fnI('rec')}${AV[x.w]}</span><span><b>${esc(x.m||'沒有寫')}</b><small>${NAME[x.w]} 先付</small></span><span class="v">${f(x.a)}<small class="${n>=7?'red':''}">${n>0?`放 ${n} 天了`:'今天'}</small></span></button>`;}).join('')}</section>`:`<section><p class="sub">${cw.length?`${cw.length} 筆等店裡付，共 ${f(sum(cw))}`:'都請款了，沒有漏掉的'}</p></section>`}
-  <div class="row hd2"><h2>存錢</h2>${go('goals','看全部')}</div>${gs.length?`<section class="sv3">${gs.slice(0,3).map(x=>`<button data-a="goal:${x.pv}:${x.id}"><svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke-width="10" transform="rotate(-90 40 40)"><circle cx="40" cy="40" r="32" stroke="var(--s)"/>${x.g&&x.s>0?`<circle class="rg" cx="40" cy="40" r="32" stroke="var(--h)" stroke-linecap="round" style="--v:${Math.min(1,x.s/x.g)*201}"/>`:''}</g><text x="40" y="46" text-anchor="middle" font-size="17" font-weight="700" fill="var(--d)">${x.g?Math.floor(x.s/x.g*100)+'%':''}</text></svg><b>${esc(x.n)}</b><small>${f(x.s)}</small></button>`).join('')}</section>`:'<button class="empty" data-a="go:goals">放第一個存錢罐</button>'}
-  ${line('go:years','年繳和預存',q.total?q.rate?'每月先存 '+f(q.rate):'存夠了':'保險、車險')}${line('go:plan','分期和年繳分攤','打開')}</main>`+nav();
+  return TH({t:'帳單',r:'<button class="thg" data-a="go:items">設定繳費日</button>',lab:up.length?`這個月還要繳 ${up.length} 筆`:'這個月都繳好了',num:f(t),dn:'due:'+t,tabs:BTABS,on:'keep'})+`<main>
+  <div class="row hd2"><h2>要繳的</h2></div>${b.length?`<div class="tls">${b.map(billRow).join('')}</div>`:`<button class="empty" data-a="go:items">填上每月幾號要繳，這裡會提醒你們</button>`}
+  ${line('go:years','年繳的費用',q.total?q.rate?'每月先存 '+f(q.rate):'存夠了':'保險、車險')}${line('go:plan','分期付款','打開')}</main>`+nav();
 },
 month(){
   const ym=ui.ym||ymNow(),pv=ymAdd(ym,-1),s=stat(ym),o=stat(pv),c=s.all-o.all,cal=ui.sub==='cal',yr=ym.slice(0,4),N=list((S.home.notes||{})[ym]);
-  const hdr=`<header class="kh"><div class="kt"><button data-a="ym:-1">上個月</button><b class="tc">${yr===ymNow().slice(0,4)?'':yr+' 年 '}${+ym.slice(5)} 月<em>${f(s.all)}</em></b><button data-a="ym:1"${ym>=ymNow()?' disabled style="visibility:hidden"':''}>下個月</button></div><div class="ksg"><i class="${cal?'r':''}"></i><button data-a="msub:cat" class="${cal?'':'on'}" aria-pressed="${!cal}">分類</button><button data-a="msub:cal" class="${cal?'on':''}" aria-pressed="${cal}">月曆</button></div></header>`;
+  const hdr=MH(cal?'cal':'cat',ym);
   if(cal){const by={},T=list(S.home.tx).filter(t=>t.d.startsWith(ym)),n=dim(ym),f0=new Date(ym+'-01T12:00').getDay(),td=ymd();T.forEach(t=>by[t.d]=(by[t.d]||0)+t.a);let d=ui.day;if(!d||!d.startsWith(ym))d=ym===ymNow()?td:newest([...T])[0]?.d||ym+'-01';const ti=v=>v>10000?80:v>3000?55:v>1000?36:20,sm=v=>v>=10000?(v/10000).toFixed(1).replace('.0','')+'萬':f(v),a=newest(T.filter(t=>t.d===d));
     return hdr+`<main><section class="kcal"><div class="wk">${[...WD].map(x=>`<span>${x}</span>`).join('')}</div><div class="gd">${'<span></span>'.repeat(f0)}${Array.from({length:n},(_,i)=>{const q=ym+'-'+p2(i+1),v=by[q];return q>td&&!v?`<span>${i+1}</span>`:`<button data-a="cday:${q}" class="${q===d?'on':''}" aria-pressed="${q===d}" aria-label="${i+1} 日${v?'花了 '+f(v):'沒花錢'}"><em${v?` style="background:color-mix(in srgb,var(--h) ${ti(v)}%,#fff)${ti(v)>79?';color:#fff':''}"`:''}>${i+1}</em><small>${v?sm(v):''}</small></button>`;}).join('')}</div></section>
     ${a.length?byDay(a):`<p class="dh2">${dayT(d)}</p>${NO('rest','這天沒花錢，掐比和姆姆睡得很好')}`}${T.some(t=>t.n>1)?'<p class="sub s" style="padding:0 6px">分期和年繳，月曆照刷卡那天的總金額算。</p>':''}</main>`+nav();}
@@ -937,6 +953,9 @@ P.newcat=()=>{const Pl=catPlan(),T=catTx(Pl);ui.cm=ui.cm||{};for(const t of T)if
 function xtra(pg){const m=document.querySelector('#app main');if(!m)return;
  if(pg==='home'&&needCat()&&!m.querySelector('.ncb'))m.insertAdjacentHTML('afterbegin','<button class="ncb" data-a="go:newcat"><b>分類換新了：從這個月開始用 12 個新分類</b><span>整理 ›</span></button>');
  if(pg==='month'&&ui.sub!=='cal'){const c=forCard(ui.ym||ymNow()),d=m.querySelector('.dc');if(c&&d&&!m.querySelector('.fwc'))d.insertAdjacentHTML('afterend',c);}}
+
+/* 首頁：第一次用的三步驟 */
+const tipCard=()=>{let d=0;try{d=localStorage.getItem('kk_tip')}catch(e){}if(d)return'';return`<section class="tip3"><div class="row"><h2>第一次用？三步驟就會</h2><button class="link" data-a="tipx">知道了</button></div><ol><li>按下面中間的 <b>＋</b> 記一筆</li><li>「明細」看錢花去哪、誰負責什麼</li><li>「帳單」看這個月還要繳什麼</li></ol></section>`;};
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
@@ -1093,7 +1112,7 @@ Object.assign(A,{
 setf(k){const D=ui.D;let L=fList(D.f);const on=L.includes(k);if(on)L=L.filter(x=>x!==k);else{if(k==='fam')L=L.filter(x=>!['k','h','c'].includes(x));else if(['k','h','c'].includes(k))L=L.filter(x=>x!=='fam');L.push(k);}D.f=L.sort((a,b)=>FO.indexOf(a)-FO.indexOf(b)).join(',');draw(true);},emv(i,d){i=+i;const j=i+(+d),E=ui.E;if(j<0||j>=E.length)return;[E[i],E[j]]=[E[j],E[i]];draw(true);},ncp(id,i){ui.cm[id]=+i;draw(true);},ncgo(){const Pl=catPlan(),T=catTx(Pl);if(T.some(t=>!(ui.cm[t.id]>=0)))return toast('還有幾筆沒選新分類');const ym=ymNow(),m={},ids=[];let o=0;
  for(const r of Pl.rows){const id=r.o?r.o.id:uidNew()+(o);ids.push(id);const base=r.o?{...S.home.items[r.o.id]}:{w:'b',h:{}};m['home/items/'+id]={...base,n:r.n,ic:r.ic,o:o++,...(r.sub!=null?{sub:r.sub}:{})};}
  for(const x of Pl.keep)m['home/items/'+x.id]={...S.home.items[x.id],o:o++};for(const x of Pl.gone)m['home/items/'+x.id]={...S.home.items[x.id],del:ym};
- for(const t of T)m['home/tx/'+t.id+'/c']=ids[ui.cm[t.id]];m['home/catv']=2;ui.cm=null;write(m,'換好了，從這個月開始用新分類');open('home');},cpick(id){if(ui.cx===id)return A.card(id);ui.cx=id;draw(true);},cv(i){write({[`mine/${uid}/cover`]:+i});},msub(k){ui.sub=k;draw(true);},cday(d){ui.day=d;draw(true);},xc(id){ui.oc=ui.oc===id?null:id;draw(true);},
+ for(const t of T)m['home/tx/'+t.id+'/c']=ids[ui.cm[t.id]];m['home/catv']=2;ui.cm=null;write(m,'換好了，從這個月開始用新分類');open('home');},tipx(){try{localStorage.setItem('kk_tip','1')}catch(e){}draw(true);},cpick(id){if(ui.cx===id)return A.card(id);ui.cx=id;draw(true);},cv(i){write({[`mine/${uid}/cover`]:+i});},msub(k){ui.sub=k;draw(true);},cday(d){ui.day=d;draw(true);},xc(id){ui.oc=ui.oc===id?null:id;draw(true);},
 tab(k){const D=ui.D;D.tab=D.tab===k?'':k;draw(true);},setd(d){ui.D.d=d;ui.D.tab='';draw(true);},setw(w){ui.D.w=w;ui.D.tab='';draw(true);},
 payw(k,v){const D=ui.D,on=D[k]===v;D.cd='';D.p='';if(!on)D[k]=v;D.tab='';draw(true);},
 set(k,v){const D=ui.D;D[k]=v;if(k==='c'){D.s='';D.o.all=0;if(!D.id&&S.home.items[v].w!=='b')D.w=S.home.items[v].w;}draw(true);},
