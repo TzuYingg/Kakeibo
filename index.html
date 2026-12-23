@@ -249,11 +249,11 @@ div.cf{position:relative;margin-bottom:4px;height:140px}
 .fwb .fam{height:34px;width:auto;border-radius:12px;display:block}.fwb .grp{padding:3px}
 
 /* 統一頁首 */
-header.phd{padding-bottom:14px!important}.thr{display:flex;justify-content:space-between;align-items:center;min-height:36px}.thr h1{font-size:21px;font-weight:600;margin:0;color:#fff}
-.thg{min-height:34px;padding:0 14px;border-radius:17px;border:1.5px solid #ffffff88;color:#fff;font-size:13px;background:none}
-.thm{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;color:#fff;font-size:14px}.thm button{width:40px;height:36px;display:grid;place-items:center;color:#fff}.thm button:disabled{opacity:.3}.thm svg{width:18px;height:18px}
-.thb{color:#fff;margin-top:4px}.thb small{display:block;font-size:13px;opacity:.88;color:#fff}.thb b{display:block;font-size:34px;font-weight:400;line-height:1.2}
-.tht{display:grid;gap:3px;background:#ffffff2e;border-radius:14px;padding:3px;margin-top:12px}.tht button{min-height:38px;border-radius:11px;color:#fff;font-size:13px;text-align:center}.tht .on{background:#fff;color:var(--d);font-weight:600}
+header.phd{padding-bottom:6px!important;background:var(--bg)!important;color:var(--ink)}.thr{display:flex;justify-content:space-between;align-items:center;min-height:36px}.thr h1{font-size:21px;font-weight:600;margin:0;color:var(--ink);border-left:4px solid var(--h);padding-left:10px;line-height:1.25}
+.thg{min-height:34px;padding:0 14px;border-radius:17px;border:1.5px solid #C9C4BA;color:var(--d);font-size:13px;background:none}
+.thm{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;color:var(--ink);font-size:14px}.thm button{width:40px;height:36px;display:grid;place-items:center;color:var(--ink)}.thm button:disabled{opacity:.3}.thm svg{width:18px;height:18px}
+.thb{color:var(--ink);margin-top:10px;border-left:4px solid var(--s);padding-left:10px}.thb small{display:block;font-size:13px;color:var(--sub)}.thb b{display:block;font-size:34px;font-weight:400;line-height:1.2;color:var(--d)}
+.tht{display:grid;gap:3px;background:var(--s);border-radius:14px;padding:3px;margin-top:12px}.tht button{min-height:38px;border-radius:11px;color:var(--d);font-size:13px;text-align:center}.tht .on{background:#fff;color:var(--d);font-weight:600}
 .zl{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px}.zl span:first-child{display:flex;align-items:center;gap:8px}.zl .dia{width:28px;height:28px}
 .tip3{background:#FFF6DD!important}.tip3 ol{margin:6px 0 0 20px;padding:0;line-height:1.9;font-size:13px}
 /* 記一筆緊湊 */
@@ -956,6 +956,8 @@ function xtra(pg){const m=document.querySelector('#app main');if(!m)return;
 
 /* 首頁：第一次用的三步驟 */
 const tipCard=()=>{let d=0;try{d=localStorage.getItem('kk_tip')}catch(e){}if(d)return'';return`<section class="tip3"><div class="row"><h2>第一次用？三步驟就會</h2><button class="link" data-a="tipx">知道了</button></div><ol><li>按下面中間的 <b>＋</b> 記一筆</li><li>「明細」看錢花去哪、誰負責什麼</li><li>「帳單」看這個月還要繳什麼</li></ol></section>`;};
+
+;(()=>{const m=()=>{const t=document.querySelector('meta[name=theme-color]'),h=document.querySelector('#app header');if(t&&h)t.setAttribute('content',getComputedStyle(h).backgroundColor)};const a=document.getElementById('app');a&&new MutationObserver(m).observe(a,{childList:true});})();
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
