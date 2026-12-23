@@ -281,6 +281,9 @@ main.ad .fw{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;text-ali
 .gsx{position:relative;min-height:20px}.gsx .grab{position:absolute;left:50%;top:0;margin-left:-20px}.gsx .link{position:absolute;right:0;top:-6px;min-height:36px;color:var(--sub);font-size:13px}
 .ybx{position:relative;display:inline-block;flex:none}.ybx img{width:100%;height:100%;display:block}.ybx b{position:absolute;left:0;right:0;top:69%;transform:translateY(-50%);text-align:center;color:#6B4A36;font-weight:600;letter-spacing:.05em;line-height:1}
 .ytop{display:flex!important;flex-direction:row!important;align-items:center;gap:12px}.ytop>div{display:flex;flex-direction:column;min-width:0}.ytop b{font-size:21px;font-weight:400;color:var(--d)}
+.ibn{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border-radius:18px;padding:12px 14px;border:1.5px dashed #C9C4BA;color:var(--ink)}.ibn svg{width:40px;height:40px;flex:none}.ibn>span:nth-child(2){flex:1;min-width:0}.ibn b{display:block;font-weight:600;font-size:16px}.ibn small{display:block;color:var(--sub);font-size:13px}
+.ibr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ibr:last-child{border:0}.ibr>span{flex:1;min-width:0}.ibr b{display:block;font-size:19px;font-weight:400;color:var(--d)}.ibr small{display:block;color:var(--sub);font-size:13px}
+.ibr .ibx{color:var(--sub);min-height:40px;padding:0 6px}.ibr .ibf{min-height:40px;width:auto;padding:0 18px;border-radius:20px;font-size:14px}
 body{font-weight:300;-webkit-font-smoothing:antialiased}#app,#toast,.cfx{zoom:0.9}#app{height:calc(100vh / 0.9);height:calc(100dvh / 0.9);max-width:calc(480px / 0.9)}#app input,#app select,#app textarea{font-size:calc(16px / 0.9)}</style>
 </head>
 <body>
@@ -1091,6 +1094,22 @@ let qaddLeft=QADD;
 const qCard=s=>{if(!s)return null;const t=s.replace(/\s/g,'').toLowerCase(),L=cards();return L.find(x=>t.includes(String(x.n).replace(/\s/g,'').toLowerCase()))||L.find(x=>String(x.n).replace(/\s/g,'').toLowerCase().includes(t))||L.find(x=>x.b&&t.includes(String(x.b).replace(/銀行|商業|\s/g,'').slice(0,2).toLowerCase()))||null;};
 {const s1=skin;skin=function(pg,was){const r=s1(pg,was);if(qaddLeft&&pg==='home'&&me&&S.home&&S.home.items&&Object.keys(S.home.items).length){const q=qaddLeft;qaddLeft=null;try{sessionStorage.removeItem('kk_qadd');}catch(e){}
   setTimeout(()=>{const c=qCard(q.c),prev=q.m?list(S.home.tx).filter(t=>t.m===q.m&&t.c).sort((x,y)=>(y.at||0)-(x.at||0))[0]:null;start('home',{a:q.a,m:q.m,...(c?{cd:c.id,p:''}:{}),...(prev?{c:prev.c}:{})});toast(`刷卡 ${f(q.a)} 帶進來了，確認後按存起來`);},0);}return r;};}
+/* 快速記帳：網址 ?q=金額&p=cash|card，先放進「待補」，之後再補分類 */
+const QIB=(()=>{try{const q=new URLSearchParams(location.search);const a=Number(String(q.get('q')||'').replace(/[^\d.]/g,''));let L=JSON.parse(sessionStorage.getItem('kk_qib')||'[]');
+  if(a>0){L.push({a:Math.round(a),p:q.get('p')==='card'?'card':'cash',at:Date.now(),k:String(Date.now())});sessionStorage.setItem('kk_qib',JSON.stringify(L));history.replaceState(null,'',location.pathname);}return L;}catch(e){return[];}})();
+const qbox=()=>list(S.home.qbox).sort((x,y)=>(y.at||0)-(x.at||0));
+const ibPay=x=>{if(x.p==='cash')return{p:'cash',cd:''};const c=cards();if(!c.length)return{p:'card',cd:''};const l=lastPay();return{p:'',cd:l.cd||c[0].id};};
+const ibWhen=at=>{const d=new Date(at),t=p2(d.getHours())+':'+p2(d.getMinutes()),s=ymd(d);return(s===ymd()?'今天':s===ymd(new Date(Date.now()-864e5))?'昨天':md(s))+' '+t;};
+Object.assign(P,{qbox(){const L=qbox();
+  return head('待補',go('home','回首頁'))+`<main>${L.length?`<p class="sub">用捷徑快速記的金額先放在這裡，還沒算進花費。按「補上」選分類後，才會記進家用。</p>
+  <section class="card col">${L.map(x=>`<div class="ibr"><span><b>${f(x.a)}</b><small>${x.p==='card'?'刷卡':'現金'}・${ibWhen(x.at)}${NAME[x.w]?'・'+NAME[x.w]:''}</small></span><button class="link ibx" data-a="ibdel:${x.id}">刪掉</button><button class="btn ibf" data-a="ibfill:${x.id}">補上</button></div>`).join('')}</section>
+  <p class="sub s" style="text-align:center">一共 ${f(sum(L))}</p>`:NO('rest','都補完了')}</main>`+nav('home');}});
+{const s2=skin;skin=function(pg,was){const r=s2(pg,was);
+  if(QIB.length&&me&&S.home&&S.home.items&&Object.keys(S.home.items).length){const L=QIB.splice(0),m={};for(const x of L)m['home/qbox/'+uidNew()]={a:x.a,p:x.p,at:x.at,w:me,d:ymd(new Date(x.at))};try{sessionStorage.removeItem('kk_qib');}catch(e){}
+    const t=L.length===1?`記下 ${f(L[0].a)}（${L[0].p==='card'?'刷卡':'現金'}），晚點再補分類`:`記下 ${L.length} 筆，晚點再補分類`;setTimeout(()=>{write(m,t);open('qbox');},0);}
+  if(pg==='home'){const n=qbox().length,mn=document.querySelector('#app main');if(n&&mn&&!mn.querySelector('.ibn'))mn.insertAdjacentHTML('afterbegin',`<button class="ibn" data-a="go:qbox"><svg viewBox="0 0 100 100" aria-hidden="true">${FN.pen}</svg><span><b>有 ${n} 筆待補</b><small>快速記的金額，補上分類才會算進花費</small></span><span class="link">去補 ›</span></button>`);}
+  return r;};}
+TAB.qbox='home';
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
@@ -1285,6 +1304,11 @@ yput(k){const e=document.getElementById('ga')||document.getElementById('ya'),a=N
   const nt=(document.getElementById('gm')?.value||'').trim().slice(0,20),p='home/ybox/'+uidNew(),o={a:a*k,d:ymd(),w:me,at:Date.now()};if(nt)o.nt=nt;ui.sh=null;write({[p]:o},k==='1'?'存進預留金了':'取出來了',{[p]:null});}
 });
 IN.yam=(t,v,a)=>{t.value=v.replace(/\D/g,'').slice(0,8);ui.Y.am[a]=t.value;};
+Object.assign(A,{
+ibfill(id){const x=(S.home.qbox||{})[id];if(!x)return;start('home',{a:x.a,d:x.d||ymd(),w:x.w||me,ib:id,...ibPay(x)});},
+ibdel(id){const x=(S.home.qbox||{})[id];if(!x||!confirm(`刪掉這筆 ${f(x.a)} 嗎？`))return;write({['home/qbox/'+id]:null},'刪掉了',{['home/qbox/'+id]:x});}
+});
+{const sv=A.save;A.save=function(){const ib=ui.D&&!ui.D.id&&ui.D.ib;sv.apply(A,arguments);if(ib&&ui.page!=='add')write({['home/qbox/'+ib]:null});};}
 /* ---------- 小屋 ---------- */
 const HOUSE=(()=>{const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NM={k:'媽媽',h:'爸爸',c:'小孩',a:'掐比',b:'姆姆'},bn={a:0,b:1};let tab='',hs,LB=null,seenL='',dirty=0;
