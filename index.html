@@ -1083,6 +1083,14 @@ function ysheet(q){const k=SHK('years','y'),kp=['1','2','3','4','5','6','7','8',
   <input id="gm" maxlength="20" placeholder="${k>0?'寫一句話，可以不填':'用在哪裡，可以不填'}" aria-label="備註">
   <p class="sub s">${k>0?`${NAME[me]||''} 存的・今天。存進來的錢不算花費。`:'要繳費時，點「接下來要繳」那一筆，會自動從這裡扣。'}</p>
   <button class="btn ${k>0?'':'o'}" data-a="yput:${k}">${k>0?'存起來':'確認取出'}</button></div>`;}
+/* 刷卡自動帶入：網址 ?a=金額&m=商家&card=卡片名稱，打開後自動開好記一筆 */
+const QADD=(()=>{try{const q=new URLSearchParams(location.search);let o=null;const a=Number(String(q.get('a')||'').replace(/[^\d.]/g,''));
+  if(a>0){o={a:Math.round(a),m:(q.get('m')||'').trim().slice(0,30),c:(q.get('card')||'').trim().slice(0,40)};sessionStorage.setItem('kk_qadd',JSON.stringify(o));history.replaceState(null,'',location.pathname);}
+  else o=JSON.parse(sessionStorage.getItem('kk_qadd')||'null');return o;}catch(e){return null;}})();
+let qaddLeft=QADD;
+const qCard=s=>{if(!s)return null;const t=s.replace(/\s/g,'').toLowerCase(),L=cards();return L.find(x=>t.includes(String(x.n).replace(/\s/g,'').toLowerCase()))||L.find(x=>String(x.n).replace(/\s/g,'').toLowerCase().includes(t))||L.find(x=>x.b&&t.includes(String(x.b).replace(/銀行|商業|\s/g,'').slice(0,2).toLowerCase()))||null;};
+{const s1=skin;skin=function(pg,was){const r=s1(pg,was);if(qaddLeft&&pg==='home'&&me&&S.home&&S.home.items&&Object.keys(S.home.items).length){const q=qaddLeft;qaddLeft=null;try{sessionStorage.removeItem('kk_qadd');}catch(e){}
+  setTimeout(()=>{const c=qCard(q.c),prev=q.m?list(S.home.tx).filter(t=>t.m===q.m&&t.c).sort((x,y)=>(y.at||0)-(x.at||0))[0]:null;start('home',{a:q.a,m:q.m,...(c?{cd:c.id,p:''}:{}),...(prev?{c:prev.c}:{})});toast(`刷卡 ${f(q.a)} 帶進來了，確認後按存起來`);},0);}return r;};}
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
