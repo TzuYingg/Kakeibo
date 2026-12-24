@@ -317,6 +317,7 @@ main.ad .fw{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;text-ali
 .envc{position:absolute;z-index:2;left:18px;right:18px;top:60px;height:96px;border:2px solid #6B4A36;border-radius:12px;padding:14px;text-align:center;color:#5A3A28;animation:envc .9s .7s ease-out forwards}.envc b{display:block;font-size:18px}.envc small{font-size:13px}
 @keyframes envf{60%{z-index:3}61%{z-index:1}to{transform:rotateX(180deg);z-index:1}}@keyframes envc{to{transform:translateY(-70px) scale(1.08)}}
 .gsd{z-index:80!important}.gsh{z-index:81!important}
+.bg2 .stc{flex-direction:row;align-items:center;gap:10px;margin-top:14px;padding:12px 0 0!important;border-top:1px dashed #E1DCD2;font-size:13px;color:#6E6A63}.bg2 .stc .stl{white-space:nowrap}.bg2 .stc .stl b{color:#45443F}.std{display:flex;gap:5px;flex:1;min-width:0}.std i{width:22px;height:22px;border-radius:50%;border:1.5px dashed #C9B89C;flex-shrink:0}.std i.on{border:0}.std img{width:100%;height:100%;display:block}.std i.new{animation:stdpop .7s .5s both}@keyframes stdpop{0%{transform:scale(2.2) rotate(-20deg);opacity:0}60%{transform:scale(.9);opacity:1}to{transform:none}}.bg2 .stc .str{white-space:nowrap;font-size:13px}@media(prefers-reduced-motion:reduce){.std i.new{animation:none}}
 body{font-weight:300;-webkit-font-smoothing:antialiased}#app,#toast,.cfx{zoom:0.9}#app{height:calc(100vh / 0.9);height:calc(100dvh / 0.9);max-width:calc(480px / 0.9)}#app input,#app select,#app textarea{font-size:calc(16px / 0.9)}</style>
 </head>
 <body>
@@ -1171,11 +1172,11 @@ const STX=[9.0,21.0,33.0,45.1,57.4,69.6,81.7];
 const rstreak=()=>{const s=new Set(list(S.home.tx).map(t=>t.d));let d=ymd();const today=s.has(d);if(!today)d=sAdd(d,-1);let n=0;while(s.has(d)&&n<4000){n++;d=sAdd(d,-1);}return{n,today};};
 function stcHTML(){const{n,today}=rstreak(),k=n?((n-1)%7)+1:0,left=7-k;let seen='';try{seen=localStorage.getItem('kk_stc')||'';}catch(_){}
   const fresh=today&&seen!==ymd()&&!RM();
-  const st=Array.from({length:k},(_,j)=>`<i class="${fresh&&j===k-1?'new':''}" style="left:${STX[j]}%;--r:${[-8,6,-3,9,-6,4,-10][j]}deg"><img src="${STAMP.s[j%3]}" alt=""></i>`).join('');
-  const msg=!n?'今天記一筆，就能蓋第一個印章':k===7&&today?'集滿 7 個了！':`連續記帳 ${n} 天${today?'':'，今天還沒記'}・再 ${left} 天換貼紙`;
-  return{h:`<section class="stc" aria-label="記帳集點卡，連續 ${n} 天"><div class="stcd"><img src="${STAMP.card}" alt="">${st}</div><p class="sub s">${msg}</p></section>`,fresh,full:k===7};}
+  const dots=Array.from({length:7},(_,j)=>j<k?`<i class="on${fresh&&j===k-1?' new':''}"><img src="${STAMP.s[j%3]}" alt=""></i>`:'<i></i>').join('');
+  const L=n?`連續記帳 <b>${n}</b> 天`:'今天記一筆就能蓋章',R=!n?'':k===7&&today?'集滿了！':today?`再 ${left} 天換貼紙`:'今天還沒記';
+  return{h:`<div class="stc" aria-label="記帳集點，連續 ${n} 天"><span class="stl">${L}</span><span class="std">${dots}</span>${R?`<span class="str">${R}</span>`:''}</div>`,fresh,full:k===7};}
 function rewardFx(){fxLayer(`<div class="stk"><img src="${STAMP.rw}" alt="" style="width:200px;height:auto"><small>連續記帳 7 天，送你一張貼紙！</small></div>`,3200,'stkw');}
-{const s4=skin;skin=function(pg,was){const r=s4(pg,was);if(pg==='home'&&S.home&&!document.querySelector('#app .stc')){const b=document.querySelector('#app main .bg2');if(b){const c=stcHTML();b.insertAdjacentHTML('afterend',c.h);if(c.fresh){try{localStorage.setItem('kk_stc',ymd());}catch(_){}if(c.full)setTimeout(rewardFx,1100);}}}return r;};}
+{const s4=skin;skin=function(pg,was){const r=s4(pg,was);if(pg==='home'&&S.home&&!document.querySelector('#app .stc')){const b=document.querySelector('#app main .bg2');if(b){const c=stcHTML();b.insertAdjacentHTML('beforeend',c.h);if(c.fresh){try{localStorage.setItem('kk_stc',ymd());}catch(_){}if(c.full)setTimeout(rewardFx,1100);}}}return r;};}
 /* 家庭清單、獎勵卡、每月家庭獎勵 */
 const OTHER=()=>me==='k'?'h':'k';
 const LTAB=[['buy','採買'],['todo','待辦'],['school',`${'小澈'}學校`]];
