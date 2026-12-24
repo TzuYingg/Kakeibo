@@ -382,7 +382,7 @@ function localStore(){
   try{all=JSON.parse(localStorage.getItem(K));}catch(e){}
   if(!all)all=sample();
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(all));}catch(e){}};
-  const pull=()=>{S={home:all.home||{},mine:(all.mine||{})[uid]||{},drop:((all.drop||{})[uid])||{}};ready=true;draw();};
+  const pull=()=>{S={home:clean(all.home||{}),mine:(all.mine||{})[uid]||{},drop:((all.drop||{})[uid])||{}};ready=true;draw();};
   return{
     update(m){for(const[p,v]of Object.entries(m)){const a=p.split('/');let o=all;for(const k of a.slice(0,-1))o=o[k]??={};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=JSON.parse(JSON.stringify(v));}save();pull();return Promise.resolve();},
     pull,dropPath:()=>'drop/'+uid,
@@ -417,7 +417,7 @@ async function fireStore(){
     if(!u){uid=null;ui.page='login';draw(true);return;}
     if(!u.emailVerified){uid=null;if(auth.busy)return;ui.page='login';ui.err='請先到信箱點驗證連結，再回來重新登入。';U.signOut(au);return;}
     uid=u.uid;ui.err='';let got=0;const ok=()=>{if(++got>=2){ready=true;me=(S.home.people||{})[uid]||null;if(ui.page==='login'||ui.page==='boot')ui.page='home';}draw();};
-    offs.push(D.onValue(D.ref(db,'home'),s=>{S.home=s.val()||{};ok();},fail));
+    offs.push(D.onValue(D.ref(db,'home'),s=>{S.home=clean(s.val()||{});ok();},fail));
     offs.push(D.onValue(D.ref(db,'mine/'+uid),s=>{S.mine=s.val()||{};const k=S.mine.key;
       if(k!==keyNow){dropOff&&dropOff();dropOff=null;keyNow=k;S.drop={};if(k)dropOff=D.onValue(D.ref(db,'drop/'+k),q=>{S.drop=q.val()||{};draw();},()=>{});}ok();},fail));
   });
@@ -1191,7 +1191,7 @@ const recSet=()=>new Set(list(S.home.tx).map(t=>t.d));
 const mdays=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
 const famStat=ym=>{const s=recSet(),cur=ym===ymNow(),n=cur?+ymd().slice(8):mdays(ym);let d=0;for(let i=1;i<=n;i++)if(s.has(ym+'-'+p2(i)))d++;const st=stat(ym);return{d,n,all:mdays(ym),bud:st.bud,spent:st.all,ok:d===mdays(ym)&&st.bud>0&&st.all<=st.bud};};
 const tkCard=(x,i)=>{const T=RWT[x.k]||RWT.custom,who=x.from==='sys'?'系統送你們的':`${NAME[x.from]||''} 送的`;
-  return`<div class="rwc ${x.used?'used':''} ${!(x.seen||{})[me]&&!x.used&&(x.to===me||x.to==='both')?'fresh':''}" style="background:${T[2]};animation-delay:${i*.08}s"><b>${esc(x.n||T[0])}</b><small>${x.m?'「'+esc(x.m)+'」・':''}${who}・${md(ymd(new Date(x.at)))}${x.exp?'・'+md(x.exp)+' 前':''}</small>
+  return`<div class="rwc ${x.used?'used':''} ${!(x.seen||{})[me]&&!x.used&&(x.to===me||x.to==='both')?'fresh':''}" style="background:${T[2]};animation-delay:${i*.08}s"><b>${esc(x.n||T[0])}</b><small>${x.m?'「'+esc(x.m)+'」・':''}${who}・${md(ymd(new Date(x.at)))}${x.exp?(x.exp<ymd()&&!x.used?'・已過期':'・'+md(x.exp)+' 前'):''}</small>
   ${x.used?`<img class="rwu" src="${STAMP.s[1]}" alt=""><span class="rwus">${md(ymd(new Date(x.used)))} 用掉了</span>`:x.to===me||x.to==='both'?`<button class="link rwb" data-a="rwuse:${x.id}">用掉</button>`:''}</div>`;};
 Object.assign(P,{
 lists(){const t=ui.lt||'buy',L=lists(t),A=L.filter(x=>!x.done).sort((a,b)=>(a.at||0)-(b.at||0)),D=L.filter(x=>x.done).sort((a,b)=>(b.done||0)-(a.done||0));
@@ -1218,13 +1218,41 @@ function rwSheet(){const k=ui.rk||'dinner';return`<div class="gsd" data-a="rws:0
   <h2 style="font-size:18px">送一張給 ${NAME[OTHER()]}</h2><div class="rwt">${['dinner','sweet','date','custom'].map(q=>`<button class="${k===q?'on':''}" style="background:${RWT[q][2]}" data-a="rwk:${q}">${q==='custom'?'＋ 自己寫':RWT[q][0]}</button>`).join('')}</div>
   ${k==='custom'?'<input id="rwn" maxlength="16" placeholder="卡片名稱，例如 按摩券">':''}<input id="rwm" maxlength="30" placeholder="想說的話，可以不填"><label class="fl">期限，可以不填<input id="rwe" type="date"></label>
   <button class="btn" data-a="rwgo">送出</button></div>`;}
-function envFx(x){if(RM())return;const T=RWT[x.k]||RWT.custom;fxLayer(`<div class="env"><div class="envb"></div><div class="envc" style="background:${T[2]}"><b>${esc(x.n||T[0])}</b><small>${x.from==='sys'?'系統送你們的':NAME[x.from]+' 送你的'}</small></div><div class="envf"></div></div>`,2600,'stkw');}
-let famChk='';
+function envFx(x){if(RM())return;const T=RWT[x.k]||RWT.custom;fxLayer(`<div class="env"><div class="envb"></div><div class="envc" style="background:${T[2]}"><b>${esc(x.n||T[0])}</b><small>${x.from==='sys'?'系統送你們的':(NAME[x.from]||'')+' 送你的'}</small></div><div class="envf"></div></div>`,2600,'stkw');}
+let famChk='';const envShown=new Set();
 {const s5=skin;skin=function(pg,was){const r=s5(pg,was);
   if(me&&S.home&&S.home.items){const pm=ymAdd(ymNow(),-1),key='fam-'+pm;if(famChk!==pm&&!(S.home.rewards||{})[key]&&(S.home.tx&&Object.keys(S.home.tx).length)){famChk=pm;const fs=famStat(pm);if(fs.ok)write({['home/rewards/'+key]:{k:'fam',n:S.home.famrw||'這個月辛苦了',m:`${+pm.slice(5)} 月每天記帳、也沒超支`,from:'sys',to:'both',at:Date.now()}});}}
-  if(pg==='rewards'){const f=rwMine().filter(x=>!x.used&&!(x.seen||{})[me]);if(f.length){envFx(f[0]);const m={};for(const x of f)m[`home/rewards/${x.id}/seen/${me}`]=Date.now();setTimeout(()=>write(m),300);}}
+  if(pg==='rewards'){const f=rwMine().filter(x=>!x.used&&!(x.seen||{})[me]);if(f.length&&!envShown.has(f[0].id)){f.forEach(x=>envShown.add(x.id));envFx(f[0]);const m={};for(const x of f)m[`home/rewards/${x.id}/seen/${me}`]=Date.now();setTimeout(()=>write(m),300);}}
   return r;};}
 TAB.lists='house';TAB.rewards='house';
+/* 資料把關：從資料庫讀進來的資料，先把缺欄位、壞掉的那幾筆擋在畫面外（資料庫裡原本的資料不動） */
+function clean(h){
+  if(!h||typeof h!=='object')return{};
+  const o={...h},D=/^\d{4}-\d\d-\d\d$/,num=v=>Number.isFinite(+v)&&v!==null&&v!==''&&typeof v!=='boolean';
+  const keep=(k,ok,fix)=>{const src=h[k];if(!src||typeof src!=='object')return;const out={};let bad=0;for(const[id,v]of Object.entries(src)){if(v&&typeof v==='object'&&ok(v)){out[id]=fix?fix({...v}):v;}else bad++;}o[k]=out;if(bad)clean.bad[k]=bad;};
+  clean.bad={};
+  // 一筆帳：一定要有正確的日期和金額
+  const tx=v=>D.test(v.d),ta=v=>{v.a=num(v.a)?+v.a:0;return v;};
+  keep('tx',tx,ta);keep('claims',tx,ta);
+  // 清單：一定要有名稱
+  keep('lists',v=>(typeof v.n==='string'&&v.n.trim())||typeof v.n==='number',v=>{v.n=String(v.n);if(v.done&&!num(v.done))v.done=Date.now();if(!num(v.at))v.at=0;return v;});
+  // 獎勵卡：一定要有誰送、送給誰、什麼時候送
+  keep('rewards',v=>v.from&&v.to&&num(v.at),v=>{v.at=+v.at;if(v.used&&!num(v.used))v.used=v.at;if(v.seen&&typeof v.seen!=='object')delete v.seen;if(v.exp&&!D.test(v.exp))delete v.exp;if(v.n!=null)v.n=String(v.n);return v;});
+  // 預存、預留金、待補、存錢罐
+  keep('years',v=>typeof v.n==='string'&&v.n,v=>{v.a=num(v.a)?+v.a:0;if(v.nx&&!D.test(v.nx))delete v.nx;if(v.ms&&!String(v.ms).split(',').some(t=>/^\s*([1-9]|1[0-2])\s*:\s*\d+/.test(t)))delete v.ms;return v;});
+  keep('ybox',v=>D.test(v.d),v=>{v.a=num(v.a)?+v.a:0;return v;});
+  keep('qbox',v=>num(v.a)&&+v.a>0,v=>{v.a=+v.a;return v;});
+  keep('goals',v=>typeof v.n==='string'&&v.n,v=>{if(v.g!=null&&!num(v.g))delete v.g;if(v.s!=null&&!num(v.s))v.s=0;return v;});
+  keep('items',v=>typeof v.n==='string'&&v.n);keep('cards',v=>typeof v.n==='string'&&v.n);
+  if(o.famrw!=null&&typeof o.famrw!=='string')o.famrw=String(o.famrw);
+  if(o.house?.bd&&typeof o.house.bd==='object'){const bd={};for(const[k,v]of Object.entries(o.house.bd))if(/^\d\d-\d\d$/.test(v))bd[k]=v;o.house={...o.house,bd};}
+  return o;}
+/* 加速：同一份資料、同一天，算過的月份統計和帳單就直接拿來用（資料一變就重算） */
+const memoS=(fn,arr)=>{let h0,d0,c=new Map();return(...a)=>{const d=ymd();if(S.home!==h0||d!==d0){h0=S.home;d0=d;c=new Map();}const q=a.join('|');let v=c.get(q);if(v===undefined){v=fn(...a);c.set(q,v);}return arr?v.slice():v;};};
+stat=memoS(stat);bills=memoS(bills,1);
+/* 某一頁出錯時，不要整個畫面壞掉：顯示提示，可以回首頁或重新整理 */
+function safeP(pg){try{return P[pg]();}catch(e){console.error('這頁出錯',pg,e);let n='';try{n=nav('home');}catch(_){}
+  return`<main><section class="card col" style="text-align:center;align-items:center;gap:12px;margin-top:24px"><p>這頁暫時打不開，資料都還在。</p>${pg==='home'?'<button class="btn" data-a="reload">重新整理</button>':'<button class="btn" data-a="go:home">回首頁</button>'}</section></main>`+n;}}
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
@@ -1235,8 +1263,8 @@ function draw(force){
   waiting=false;const el=document.getElementById('app');let pg=ui.page;
   if(!DEMO&&pg!=='login'){if(!ready){document.body.className='p-login';HOUSE.page(false);el.innerHTML=SPL();return;}me=(S.home.people||{})[uid]||null;if(!me)pg='who';}
   const old=el.querySelector('main'),y=old&&lastPage===pg?old.scrollTop:0;
-  el.innerHTML=(DEMO?'<div class="demo"><span>試用版，資料只在這支手機</span><button data-a="go:setup">正式啟用</button></div>':!online&&ready?'<div class="demo"><span>現在沒有連線，連上後會自動存</span></div>':'')+P[pg]();
-  document.body.className='p-'+pg;skin(pg,lastPage);lastPage=pg;const m=el.querySelector('main');if(m)m.scrollTop=y;HOUSE.page(pg==='house');
+  el.innerHTML=(DEMO?'<div class="demo"><span>試用版，資料只在這支手機</span><button data-a="go:setup">正式啟用</button></div>':!online&&ready?'<div class="demo"><span>現在沒有連線，連上後會自動存</span></div>':'')+safeP(pg);
+  document.body.className='p-'+pg;try{skin(pg,lastPage)}catch(e){console.error('畫面裝飾出錯',e)}lastPage=pg;const m=el.querySelector('main');if(m)m.scrollTop=y;HOUSE.page(pg==='house');
 }
 const open=p=>{if(p!==ui.page){ui.back=ui.page==='add'?ui.back:ui.page;}if(p!=='items')ui.E=null;if(p!=='old')ui.O=null;if(p!=='years')ui.yo=0;if(p!=='card')ui.K=null;if(p!=='home'){ui.last=null;}if(p!==ui.page)ui.det=null;if(p==='claim'&&ui.page!=='claim')ui.sel=null;if(p==='month'||p==='list')ui.ym=null;ui.page=p;draw(true);};
 const start=(mode,x={})=>{ui.back=ui.page==='add'?ui.back:ui.page;ui.D={mode,a:0,c:null,w:me,pay:'one',n:12,d:ymd(),m:'',bill:'y',id:null,cd:'',p:'',s:'',o:{},...(x.id?{}:lastPay()),...x};ui.page='add';draw(true);};
@@ -1431,19 +1459,20 @@ ibdel(id){const x=(S.home.qbox||{})[id];if(!x||!confirm(`刪掉這筆 ${f(x.a)} 
 {const s1=A.save;A.save=function(...a){const D=ui.D;let ic=null,r=null;if(D&&D.mode==='home'&&!D.id){const b=document.querySelector('main [data-a="set:c:'+D.c+'"] .fr');if(b){ic=b.innerHTML;r=b.getBoundingClientRect();}}const out=s1.apply(A,a);if(ic&&ui.page!=='add')requestAnimationFrame(()=>flyIcon(ic,r));return out;};}
 Object.assign(A,{
 lstab(k){ui.lt=k;draw(true);},
-lsadd(){const e=document.getElementById('lsn'),n=(e?.value||'').trim().slice(0,30);if(!n)return toast('先寫要加什麼');write({['home/lists/'+uidNew()]:{t:ui.lt||'buy',n,by:me,at:Date.now()}});setTimeout(()=>document.getElementById('lsn')?.focus(),50);},
-lsck(id){const x=(S.home.lists||{})[id];if(!x)return;write({[`home/lists/${id}/done`]:x.done?null:Date.now()});},
+lsadd(){const e=document.getElementById('lsn'),n=(e?.value||'').trim().slice(0,30);if(!n)return toast('先寫要加什麼');const t0=ui.lt||'buy';if(lists(t0).some(x=>!x.done&&x.n===n&&Date.now()-(x.at||0)<3000))return;if(e)e.value='';write({['home/lists/'+uidNew()]:{t:ui.lt||'buy',n,by:me,at:Date.now()}});setTimeout(()=>document.getElementById('lsn')?.focus(),50);},
+lsck(id){const x=(S.home.lists||{})[id];if(!x||!x.n)return;write({[`home/lists/${id}/done`]:x.done?null:Date.now()});},
 lsdel(id){const x=(S.home.lists||{})[id];if(!x)return;write({['home/lists/'+id]:null},'刪掉了',{['home/lists/'+id]:x});},
 lsclr(){const t=ui.lt||'buy',L=lists(t).filter(x=>x.done);if(!L.length)return;const m={},u={};for(const x of L){m['home/lists/'+x.id]=null;const{id,...o}=x;u['home/lists/'+x.id]=o;}write(m,`清掉 ${L.length} 樣`,u);},
 lsrec(id){const x=(S.home.lists||{})[id];if(!x)return;start('home',{m:x.n,ls:id});},
 rws(k){ui.sh=+k?{p:'rewards',id:'s',k:1}:null;if(+k)ui.rk='dinner';draw(true);},
 rwk(k){const m=document.getElementById('rwm')?.value||'';ui.rk=k;draw(true);const e=document.getElementById('rwm');if(e)e.value=m;},
-rwgo(){const k=ui.rk||'dinner',n=k==='custom'?(document.getElementById('rwn')?.value||'').trim():RWT[k][0];if(!n)return toast('先寫卡片名稱');const m=(document.getElementById('rwm')?.value||'').trim().slice(0,30),e=document.getElementById('rwe')?.value||'',o={k,n,from:me,to:OTHER(),at:Date.now()};if(m)o.m=m;if(/^\d{4}-\d\d-\d\d$/.test(e))o.exp=e;
-  const p='home/rewards/'+uidNew();ui.sh=null;write({[p]:o},`送給 ${NAME[OTHER()]} 了`,{[p]:null});},
-rwuse(id){const x=(S.home.rewards||{})[id];if(!x||x.used)return;if(!confirm(`要用掉「${x.n}」嗎？`))return;write({[`home/rewards/${id}/used`]:Date.now()},'用掉了，好好享受',{[`home/rewards/${id}/used`]:null});setTimeout(()=>stampFx('用掉'),200);},
+rwgo(){if(Date.now()-(A.rwgo.t||0)<1500)return;const k=ui.rk||'dinner',n=k==='custom'?(document.getElementById('rwn')?.value||'').trim():RWT[k][0];if(!n)return toast('先寫卡片名稱');const m=(document.getElementById('rwm')?.value||'').trim().slice(0,30),e=document.getElementById('rwe')?.value||'',o={k,n,from:me,to:OTHER(),at:Date.now()};if(m)o.m=m;if(/^\d{4}-\d\d-\d\d$/.test(e))o.exp=e;
+  A.rwgo.t=Date.now();const p='home/rewards/'+uidNew();ui.sh=null;write({[p]:o},`送給 ${NAME[OTHER()]} 了`,{[p]:null});},
+rwuse(id){const x=(S.home.rewards||{})[id];if(!x||x.used||!x.from)return;if(!confirm(`要用掉「${x.n}」嗎？`))return;write({[`home/rewards/${id}/used`]:Date.now()},'用掉了，好好享受',{[`home/rewards/${id}/used`]:null});setTimeout(()=>stampFx('用掉'),200);},
 rwfam(){const v=prompt('月底達成時，家庭獎勵卡要寫什麼？例如：一起吃大餐',S.home.famrw||'');if(v===null)return;write({'home/famrw':v.trim().slice(0,20)||null},'改好了');}
 });
 {const s2=A.save;A.save=function(...a){const ls=ui.D&&!ui.D.id&&ui.D.ls;const r=s2.apply(A,a);if(ls&&ui.page!=='add')write({[`home/lists/${ls}/tx`]:1});return r;};}
+A.reload=()=>location.reload();
 /* ---------- 小屋 ---------- */
 const HOUSE=(()=>{const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NM={k:'媽媽',h:'爸爸',c:'小孩',a:'掐比',b:'姆姆'},bn={a:0,b:1};let tab='',hs,LB=null,seenL='',dirty=0;
@@ -1469,7 +1498,7 @@ const place=()=>{const b=$('bub'),[x,y]=pt(bk),w=b.offsetWidth/2+10,X=Math.max(w
 const loop=t=>{raf2=0;if(tab!=='house'||$('dL').open||document.hidden)return;if(t-lt>30){const dt=lt?Math.min(.06,(t-lt)/1000):0;hs.frame(dt);wx(dt);lt=t;if(bk){if(t>bend){bk=0;$('bub').classList.remove('on')}else place()}}raf2=requestAnimationFrame(loop)};
 const run=()=>{if(!raf2&&hs){lt=0;raf2=requestAnimationFrame(loop)}};document.addEventListener('visibilitychange',run);
 const build=()=>{hs=HL.house($('cv'),{W,H,zoom:8.1,crop:CR});for(const k in lk)hs.set(k,lk[k]);for(const q of'ab')hs.band(q==='b'?1:0,HL.BAND[bn[q]]);const h=new Date().getHours();setN(h>=18||h<6);setS(sea);hs.onfetch=k=>bubble(k,'撿回來了！',2);if(calm){for(const k in hs.P)hs.P[k].until=1e9;for(const d of hs.D)d.until=1e9}};
-const lib=()=>window.HL?Promise.resolve():LB??=new Promise((y,n)=>{const e=document.createElement('script');e.src='house.js?v=9736cfa7';e.onload=y;e.onerror=()=>{LB=null;n()};document.head.append(e)});
+const lib=()=>window.HL?Promise.resolve():LB??=new Promise((y,n)=>{const e=document.createElement('script');e.src='house.js?v=f0abb3fc';e.onload=y;e.onerror=()=>{LB=null;n()};document.head.append(e)});
 // 跟帳本對起來：米袋、菜園、信箱、裝飾、造型
 const DO=['band','flag','fish','wind','star','bird'],won=()=>DO.slice(0,wins());
 const rat=()=>{const s=stat(ymNow());return s.bud?Math.max(0,(s.bud-s.all)/s.bud):.5};
@@ -1477,12 +1506,12 @@ const note=k=>{try{return localStorage.getItem(k)}catch(e){}},jot=(k,v)=>{try{lo
 const sync=()=>{const r=S.home.house||{},j=JSON.stringify([r.look,r.band,r.day,ymd()]);if(j!==seenL){seenL=j;for(const q of'khc')if(r.look?.[q])for(const z in r.look[q])if(Number.isInteger(r.look[q][z]))lk[q][z]=r.look[q][z];for(const q of'khc')day[q]=r.day?.[q]??1;for(const q of'ab')if(Number.isInteger(r.band?.[q]))bn[q]=r.band[q];dress();if(hs){for(const q in lk)hs.set(q,lk[q]);for(const q of'ab')hs.band(q==='b'?1:0,HL.BAND[bn[q]])}}
  if(!hs)return;hs.fill(rat());const g=goals().find(x=>!x.pv&&x.g);hs.save(g?g.s/g.g:0);hs.mail(dueIn(5).length>0&&note('kk-mail')!==ymd());hs.gifts&&hs.gifts(rwNew());life2();if(note('kk-lr')!=='1'){jot('kk-lr','1');setTimeout(()=>toast('點牆上的布告欄看清單，點桌上的禮物盒看獎勵'),2500);}dk=won().filter(k=>!r.off?.[k]);hs.deco(dk);
  const t=ymd(),on=q=>list(S.home.tx).some(x=>x.by===q&&x.at&&ymd(new Date(x.at))===t);if(on('k')&&on('h')&&note('kk-both')!==t){jot('kk-both',t);setTimeout(()=>{if(tab==='house'){hs.both();bubble('a','兩個人都有記，好棒！',3)}},1600)}};
-let wxNow='cloud',aN=null;const rd=Array.from({length:70},()=>({x:Math.random()*1.2,y:Math.random(),v:.7+Math.random()*.5,s:.6+Math.random()*.6}));
-const wxGet=()=>{if(DEMO&&window.KK_WX)return Promise.resolve(window.KK_WX);try{const c=JSON.parse(localStorage.getItem('kk-wx')||'null');if(c&&Date.now()-c.t<18e5)return Promise.resolve(c.w)}catch(e){}if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return Promise.resolve(wxNow);return fetch('https://api.open-meteo.com/v1/forecast?latitude=24.15&longitude=120.67&current=weather_code&timezone=Asia%2FTaipei').then(r=>r.json()).then(j=>{const c=j.current.weather_code,w=c<=1?'sun':c<=48?'cloud':'rain';jot('kk-wx',JSON.stringify({t:Date.now(),w}));return w}).catch(()=>wxNow)};
+let wxNow='cloud',aN=null,wxFail=0,calK='';const rd=Array.from({length:70},()=>({x:Math.random()*1.2,y:Math.random(),v:.7+Math.random()*.5,s:.6+Math.random()*.6}));
+const wxGet=()=>{if(DEMO&&window.KK_WX)return Promise.resolve(window.KK_WX);try{const c=JSON.parse(localStorage.getItem('kk-wx')||'null');if(c&&Date.now()-c.t<18e5)return Promise.resolve(c.w)}catch(e){}if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return Promise.resolve(wxNow);if(Date.now()-wxFail<6e5)return Promise.resolve(wxNow);const ac=typeof AbortController==='function'?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),6000);return fetch('https://api.open-meteo.com/v1/forecast?latitude=24.15&longitude=120.67&current=weather_code&timezone=Asia%2FTaipei',ac?{signal:ac.signal}:{}).then(r=>r.json()).then(j=>{const c=+j.current.weather_code;if(!Number.isFinite(c))throw 0;const w=c<=1?'sun':c<=48?'cloud':'rain';jot('kk-wx',JSON.stringify({t:Date.now(),w}));return w}).catch(()=>{wxFail=Date.now();return wxNow}).finally(()=>clearTimeout(to))};
 const tint=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60,r=$('room');r.classList.toggle('dawn',!night&&h>=6&&h<9);r.classList.toggle('dusk',!night&&h>=16.5&&h<18);r.classList.toggle('rainy',wxNow==='rain');r.classList.toggle('cloudy',wxNow==='cloud'&&!night);if(hs){hs.clock(h);hs.weather(wxNow)}};
 const life2=()=>{if(!hs)return;const L=list(S.home.lists).filter(x=>!x.done);hs.board(L.length);hs.bag(L.some(x=>x.t==='buy'));hs.school(L.some(x=>x.t==='school'));
- const ym=ymNow(),due=[...new Set(upcoming().filter(x=>x.d.slice(0,7)===ym).map(x=>+x.d.slice(8)))];hs.cal({y:+ym.slice(0,4),m:+ym.slice(5),today:+ymd().slice(8),due});
- const ds=list(S.home.tx).map(t=>t.d).filter(d=>d<=ymd()).sort(),last=ds[ds.length-1],gap=last?days(ymd(),last):99;hs.plant(rstreak().n,gap>=3);tint();};
+ const ym=ymNow(),due=[...new Set(upcoming().filter(x=>x.d.slice(0,7)===ym).map(x=>+x.d.slice(8)))];const ck=ym+ymd()+due.join();if(ck!==calK){calK=ck;hs.cal({y:+ym.slice(0,4),m:+ym.slice(5),today:+ymd().slice(8),due});}
+ const td=ymd();let last='';for(const t of list(S.home.tx))if(t.d<=td&&t.d>last)last=t.d;const gap=last?days(ymd(),last):99;hs.plant(rstreak().n,gap>=3);tint();};
 const wxUp=()=>wxGet().then(w=>{wxNow=w;tint()});
 setInterval(()=>{if(tab!=='house'||!hs)return;const h=new Date().getHours(),n=h>=18||h<6;if(aN!==null&&n!==aN)setN(n);aN=n;wxUp()},60000);
 const cut=s=>s.length>10?s.slice(0,10)+'…':s;
@@ -1536,7 +1565,7 @@ return{page(on){const was=tab==='house';tab=on?'house':'';$('room').hidden=!on;i
  saved(p,c){setTimeout(()=>{if(tab!=='house'||!hs)return;hs.poke();hs.act(p,'hop',2.2);if(ick(itm(c))==='edu')hs.act('c','hop',2.2);const l=ui.last;ui.last=c;const s=stat(ymNow());bubble(p,'記好了！',2);ui.last=l},500)},
  reset(){seenL='';hinted=0}}})();
 const el=document.getElementById('app');
-el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const q=document.activeElement;if(q&&/INPUT|SELECT|TEXTAREA/.test(q.tagName))q.blur();const[k,...a]=b.dataset.a.split(':');A[k]&&A[k](...a);});
+el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const q=document.activeElement;if(q&&/INPUT|SELECT|TEXTAREA/.test(q.tagName))q.blur();const[k,...a]=b.dataset.a.split(':');try{A[k]&&A[k](...a)}catch(e){console.error('按鈕出錯',k,e);toast('剛剛沒做成功，請再試一次')}});
 el.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(!i)return;const[k,a]=i.split(':'),v=t.value;if(IN[k])return IN[k](t,v,a);
   if(k==='m')ui.D.m=v;else if(k==='d'){if(v){ui.D.d=v;const q=document.getElementById('each');if(q)q.textContent=eachText();}}else if(k==='n'){ui.D.n=Number(v.replace(/\D/g,''))||0;document.getElementById('each').textContent=eachText();t.parentNode.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));}
   else if(k==='en')ui.E[a].n=v;else if(k==='eb'){t.value=ui.E[a].b=v.replace(/\D/g,'').slice(0,8);document.getElementById('tot').textContent=f(sum(ui.E,'b'));}
