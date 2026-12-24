@@ -292,6 +292,13 @@ main.ad .fw{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;text-ali
 .cel{background:#fff;border-radius:24px;padding:20px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;animation:stkin 6s ease-out forwards;box-shadow:0 10px 30px #0002}.cel b{font-size:24px;font-weight:600;color:var(--d)}.cel small{color:var(--sub);font-size:13px}.cel span{color:var(--sub);font-size:12px;margin-top:6px}
 .celw i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cff 2.4s ease-in forwards}@keyframes cff{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.stk,.cel{animation:none}}
+.fly{position:fixed;z-index:70;pointer-events:none;display:grid;place-items:center}.fly svg{width:100%;height:100%}
+@keyframes nbp{0%{transform:scale(1)}35%{transform:scale(1.25)}60%{transform:scale(.94)}100%{transform:scale(1)}}nav .nbp{animation:nbp .45s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}20%,60%{transform:translateY(-7px)}40%,80%{transform:translateY(0)}}.pb .ami.hop img{animation:hop .9s ease-in-out}
+.fest{position:fixed;inset:0;pointer-events:none;z-index:55;overflow:hidden}.fest i{position:absolute;top:-24px;animation:fall linear forwards}
+.fest.snow i{width:calc(9px*var(--s));height:calc(9px*var(--s));border-radius:50%;background:#fff;box-shadow:0 0 0 1px #E4DDD2,0 1px 3px #0001}
+.fest.hb i{width:calc(14px*var(--s));height:calc(19px*var(--s));border-radius:3px;background:#D9534A;box-shadow:inset 0 calc(5px*var(--s)) 0 #C6443C,inset 0 -1px 0 #E9B949}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),110vh) rotate(200deg);opacity:.9}}
 body{font-weight:300;-webkit-font-smoothing:antialiased}#app,#toast,.cfx{zoom:0.9}#app{height:calc(100vh / 0.9);height:calc(100dvh / 0.9);max-width:calc(480px / 0.9)}#app input,#app select,#app textarea{font-size:calc(16px / 0.9)}</style>
 </head>
 <body>
@@ -1132,6 +1139,15 @@ function stampFx(t='繳清'){if(RM())return;fxLayer(`<div class="stp"><img src="
 function stickerFx(v){fxLayer(`<div class="stk"><img src="${SEA.k[Math.round(v*4)-1]}" alt=""><b>${Math.round(v*100)}%</b><small>存到 ${Math.round(v*100)}% 了</small></div>`,2600,'stkw');}
 function celebFx(x){const C=['#F3DA82','#E8BDB0','#B9C6A5','#CBD6DD','#E4BC8B','#D5CDE0'];const cf=RM()?'':Array.from({length:42},(_,i)=>`<i style="left:${Math.random()*100}%;background:${C[i%6]};animation-delay:${(Math.random()*.6).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--x:${Math.round(Math.random()*80-40)}px"></i>`).join('');
   fxLayer(`${cf}<div class="cel">${jar(1,x.i,150)}<b>存到目標了！</b><small>${esc(x.n)}・${f(x.g)}</small><span>點一下關掉</span></div>`,6000,'celw');}
+/* 記帳趣味動畫：分類飛進明細、預算條慢慢長、節日彩蛋 */
+let pbPrev=null;
+function flyIcon(html,r){if(RM()||!r)return;const t=document.querySelector('nav [data-a="go:month"]');if(!t)return;const q=t.getBoundingClientRect(),e=document.createElement('div');e.className='fly';e.innerHTML=html;Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.append(e);
+  const dx=q.left+q.width/2-(r.left+r.width/2),dy=q.top+q.height/2-(r.top+r.height/2);
+  const an=e.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.45}px,${dy*.35-90}px) scale(1.15)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:.6}],{duration:750,easing:'cubic-bezier(.45,0,.3,1)'});
+  an.onfinish=()=>{e.remove();const b=document.querySelector('nav [data-a="go:month"]');if(b){b.classList.remove('nbp');void b.offsetWidth;b.classList.add('nbp');}};}
+function festFx(){const t=ymd(),y=+t.slice(0,4),e=lnyEve(y);let k='';if(t.slice(5)==='12-24'||t.slice(5)==='12-25')k='snow';else if(t>=e&&t<=sAdd(e,3))k='hb';if(!k||RM())return;const key='kk_fest_'+t;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1');}catch(_){return;}
+  const L=document.createElement('div');L.className='fest '+k;L.setAttribute('aria-hidden','true');L.innerHTML=Array.from({length:k==='snow'?36:22},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-delay:${(Math.random()*1.8).toFixed(2)}s;animation-duration:${(3+Math.random()*1.8).toFixed(2)}s;--x:${Math.round(Math.random()*60-30)}px;--s:${(.6+Math.random()*.8).toFixed(2)}"></i>`).join('');document.body.append(L);setTimeout(()=>L.remove(),7000);}
+{const s3=skin;skin=function(pg,was){const r=s3(pg,was);if(pg==='home'){const i=document.querySelector('.pb>i'),a=document.querySelector('.pb>.ami');if(i){const to=i.style.width;if(pbPrev!==null&&pbPrev!==to&&!RM()){i.style.transition='none';i.style.width=pbPrev;if(a){a.style.transition='none';a.style.left=pbPrev;}void i.offsetWidth;i.style.transition='width .9s cubic-bezier(.3,0,.2,1)';i.style.width=to;if(a){a.style.transition='left .9s cubic-bezier(.3,0,.2,1)';a.style.left=to;a.classList.add('hop');setTimeout(()=>a.classList.remove('hop'),950);}}pbPrev=to;}festFx();}return r;};}
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
@@ -1335,6 +1351,7 @@ ibdel(id){const x=(S.home.qbox||{})[id];if(!x||!confirm(`刪掉這筆 ${f(x.a)} 
 {const y0=A.ypay;A.ypay=function(...a){const r=y0.apply(A,a);if(ui.page==='add'&&ui.D)ui.D.stp=1;return r;};}
 {const s0=A.save;A.save=function(...a){const st=ui.D&&!ui.D.id&&ui.D.stp;const r=s0.apply(A,a);if(st&&ui.page!=='add')setTimeout(()=>stampFx(),250);return r;};}
 {const b0=A.bill;A.bill=function(k,id,d){const was=k!=='i'&&S.home.cards&&S.home.cards[id]&&S.home.cards[id].paid===d;const r=b0.call(A,k,id,d);if(k!=='i'&&!was)stampFx();return r;};}
+{const s1=A.save;A.save=function(...a){const D=ui.D;let ic=null,r=null;if(D&&D.mode==='home'&&!D.id){const b=document.querySelector('main [data-a="set:c:'+D.c+'"] .fr');if(b){ic=b.innerHTML;r=b.getBoundingClientRect();}}const out=s1.apply(A,a);if(ic&&ui.page!=='add')requestAnimationFrame(()=>flyIcon(ic,r));return out;};}
 /* ---------- 小屋 ---------- */
 const HOUSE=(()=>{const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NM={k:'媽媽',h:'爸爸',c:'小孩',a:'掐比',b:'姆姆'},bn={a:0,b:1};let tab='',hs,LB=null,seenL='',dirty=0;
