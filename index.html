@@ -323,6 +323,14 @@ main.ad .fw{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;text-ali
 .ev2{position:relative;width:250px;height:300px;animation:ev2 3.4s ease both}.ev2 .evc,.ev2 .evo{position:absolute;left:0;bottom:0;width:250px}.evc{animation:evc .3s .9s ease forwards}.evo{opacity:0;animation:evo .3s .9s ease forwards}
 .evk{position:absolute;left:43px;right:43px;bottom:70px;border:2px solid #6B4A36;border-radius:14px;padding:10px 8px 12px;text-align:center;color:#5A3A28;opacity:0;transform:translateY(20px) scale(.6);animation:evk .8s 1.2s cubic-bezier(.2,1.4,.4,1) forwards;z-index:2}.evk img{width:76px;height:66px;object-fit:contain;display:block;margin:0 auto 2px}.evk b{display:block;font-size:16px}.evk small{font-size:12.5px}
 @keyframes ev2{0%{transform:scale(.5);opacity:0}10%{transform:scale(1.04);opacity:1}14%{transform:none}88%{opacity:1}to{opacity:0}}@keyframes evc{to{opacity:0}}@keyframes evo{to{opacity:1}}@keyframes evk{to{opacity:1;transform:translateY(-130px) scale(1)}}
+.eyeb{display:inline-flex;align-items:center;justify-content:center;margin-right:6px;min-width:40px}.thr .eyeb+.thg{margin-left:0}
+.hideamt .amt{filter:blur(7px);transition:filter .2s}
+.lrq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lrq button{background:#fff;border-radius:18px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:58px}.lrq b{font-size:16px;font-weight:600;color:var(--ink)}.lrq small{font-size:13px;color:var(--sub)}
+.bkn .link{white-space:nowrap}.bkn .link.s{color:var(--sub);font-size:13px}
+.sumc .sumh{display:flex;justify-content:space-between;align-items:center}.sumr{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}.sumr span{color:var(--sub)}.sumr b{font-size:18px;font-weight:400;color:var(--d)}.sumr b.ok{color:#5E8F4A}.sumr b.red{color:#C25B4A}
+.kidm nav,.kidm .nb,.kidm .navb{display:none!important}.kidgo{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:14px;text-align:left;width:100%}.kidgo img{width:96px;height:72px;object-fit:contain}.kidgo b{display:block;font-size:18px;font-weight:600;color:var(--ink)}.kidgo small{color:var(--sub)}
+.kidx{display:block;margin:28px auto 8px;color:var(--sub);font-size:13px}.kidb{position:fixed;left:50%;bottom:calc(18px + calc(env(safe-area-inset-bottom) / 0.9));transform:translateX(-50%);z-index:60;background:#fff;border:2px solid #6B4A36;border-radius:24px;padding:10px 22px;font-weight:600;color:#5A3A28;box-shadow:0 4px 14px #0002}
+.thr .eyeb{margin-left:auto;margin-right:8px}
 body{font-weight:300;-webkit-font-smoothing:antialiased}#app,#toast,.cfx{zoom:0.9}#app{height:calc(100vh / 0.9);height:calc(100dvh / 0.9);max-width:calc(480px / 0.9)}#app input,#app select,#app textarea{font-size:calc(16px / 0.9)}</style>
 </head>
 <body>
@@ -389,7 +397,7 @@ function localStore(){
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(all));}catch(e){}};
   const pull=()=>{S={home:clean(all.home||{}),mine:(all.mine||{})[uid]||{},drop:((all.drop||{})[uid])||{}};ready=true;draw();};
   return{
-    update(m){for(const[p,v]of Object.entries(m)){const a=p.split('/');let o=all;for(const k of a.slice(0,-1))o=o[k]??={};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=JSON.parse(JSON.stringify(v));}save();pull();return Promise.resolve();},
+    update(m){ruleCheck(m,all);for(const[p,v]of Object.entries(m)){const a=p.split('/');let o=all;for(const k of a.slice(0,-1))o=o[k]??={};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=JSON.parse(JSON.stringify(v));}save();pull();return Promise.resolve();},
     pull,dropPath:()=>'drop/'+uid,
     reset(blank){all=blank?{home:{people:{'demo-k':'k','demo-h':'h'}}}:sample();save();pull();}
   };
@@ -1201,14 +1209,14 @@ const tkCard=(x,i)=>{const T=RWT[x.k]||RWT.custom,who=x.from==='sys'?'系統送�
 Object.assign(P,{
 lists(){const t=ui.lt||'buy',L=lists(t),A=L.filter(x=>!x.done).sort((a,b)=>(a.at||0)-(b.at||0)),D=L.filter(x=>x.done).sort((a,b)=>(b.done||0)-(a.done||0));
   const row=x=>`<div class="lsr ${x.done?'done':''}"><button class="lsb ${x.done?'on':''}" data-a="lsck:${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done?'改回還沒':'做好了'}：${esc(x.n)}">${x.done?TK:''}</button><span>${esc(x.n)}<small>${NAME[x.by]||''}${x.done?'・'+md(ymd(new Date(x.done))):''}</small></span>${x.done&&t==='buy'?(x.tx?'<span class="sub s">記好了</span>':`<button class="chip" data-a="lsrec:${x.id}">去記帳 ›</button>`):''}<button class="link lsx" data-a="lsdel:${x.id}" aria-label="刪掉 ${esc(x.n)}">刪</button></div>`;
-  return head('清單',go('house','回小屋'))+`<main><div class="tht lst">${LTAB.map(([k,n])=>`<button class="${t===k?'on':''}" data-a="lstab:${k}">${n}</button>`).join('')}</div>
+  return head('清單',ui.back==='home'?go('home','回首頁'):go('house','回小屋'))+`<main><div class="tht lst">${LTAB.map(([k,n])=>`<button class="${t===k?'on':''}" data-a="lstab:${k}">${n}</button>`).join('')}</div>
   <section class="card lsadd"><input id="lsn" maxlength="30" placeholder="${t==='buy'?'加一樣要買的…':t==='todo'?'加一件要做的事…':'加一樣學校要準備的…'}" enterkeyhint="done"><button class="btn" data-a="lsadd">加</button></section>
   <section class="card col">${A.map(row).join('')||`<p class="sub" style="text-align:center;padding:10px 0">${t==='buy'?'沒有要買的':'都做完了'}</p>`}</section>
   ${D.length?`<section class="card col"><div class="row hd"><h2>${t==='buy'?'買好了':'做好了'}</h2><button class="link" data-a="lsclr">清掉</button></div>${D.slice(0,15).map(row).join('')}</section>`:''}</main>`+nav('house');},
 rewards(){const ym=ymNow(),fs=famStat(ym),M=rwMine(),O=rws().filter(x=>x.from===me&&x.to!==me),open_=M.filter(x=>!x.used),used=M.filter(x=>x.used).slice(0,6);
   const left=fs.all-fs.n,pct=fs.bud?Math.round(fs.spent/fs.bud*100):0;
   const sheet=SHK('rewards','s')?rwSheet():'';
-  const html=head('獎勵',go('house','回小屋'))+`<main>
+  const html=head('獎勵',ui.back==='home'?go('home','回首頁'):go('house','回小屋'))+`<main>
   <section class="card col"><div class="row hd"><h2>${+ym.slice(5)} 月家庭獎勵</h2><span class="sub s">${left?`還有 ${left} 天`:'今天是最後一天'}</span></div>
   <span class="sub">每天都有記帳　${fs.d} / ${fs.n} 天${fs.d<fs.n?`（漏了 ${fs.n-fs.d} 天）`:''}</span><div class="rwg"><i style="width:${Math.round(fs.d/fs.all*100)}%"></i></div>
   <span class="sub">支出在預算內　已用 ${pct}%</span><div class="rwg"><i style="width:${Math.min(100,pct)}%;background:${pct>100?'#C8553D':'#C99A5E'}"></i></div>
@@ -1232,7 +1240,7 @@ let famChk='';const envShown=new Set();
 TAB.lists='house';TAB.rewards='house';
 /* 資料把關：從資料庫讀進來的資料，先把缺欄位、壞掉的那幾筆擋在畫面外（資料庫裡原本的資料不動） */
 function clean(h){
-  if(!h||typeof h!=='object')return{};
+  clean.raw=h;if(!h||typeof h!=='object')return{};
   const o={...h},D=/^\d{4}-\d\d-\d\d$/,num=v=>Number.isFinite(+v)&&v!==null&&v!==''&&typeof v!=='boolean';
   const keep=(k,ok,fix)=>{const src=h[k];if(!src||typeof src!=='object')return;const out={};let bad=0;for(const[id,v]of Object.entries(src)){if(v&&typeof v==='object'&&ok(v)){out[id]=fix?fix({...v}):v;}else bad++;}o[k]=out;if(bad)clean.bad[k]=bad;};
   clean.bad={};
@@ -1256,8 +1264,113 @@ function clean(h){
 const memoS=(fn,arr)=>{let h0,d0,c=new Map();return(...a)=>{const d=ymd();if(S.home!==h0||d!==d0){h0=S.home;d0=d;c=new Map();}const q=a.join('|');let v=c.get(q);if(v===undefined){v=fn(...a);c.set(q,v);}return arr?v.slice():v;};};
 stat=memoS(stat);bills=memoS(bills,1);
 /* 某一頁出錯時，不要整個畫面壞掉：顯示提示，可以回首頁或重新整理 */
-function safeP(pg){try{return P[pg]();}catch(e){console.error('這頁出錯',pg,e);let n='';try{n=nav('home');}catch(_){}
+function safeP(pg){let kd=false;try{kd=localStorage.getItem('kk-kid')==='1'}catch(_){}if(kd&&pg!=='kid'&&pg!=='house'){pg='kid';ui.page='kid';}try{return P[pg]();}catch(e){console.error('這頁出錯',pg,e);let n='';try{n=nav('home');}catch(_){}
   return`<main><section class="card col" style="text-align:center;align-items:center;gap:12px;margin-top:24px"><p>這頁暫時打不開，資料都還在。</p>${pg==='home'?'<button class="btn" data-a="reload">重新整理</button>':'<button class="btn" data-a="go:home">回首頁</button>'}</section></main>`+n;}}
+/* 試用版：每次存檔前，用跟正式資料庫一樣的規則檢查，不合格就在畫面記錄錯誤（測試會抓到） */
+function ruleCheck(m,all){try{const D=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/,isN=v=>typeof v==='number'&&isFinite(v),isS=v=>typeof v==='string';
+  const R={tx:o=>isS(o.d)&&D.test(o.d)&&isN(o.a),claims:o=>isS(o.d)&&D.test(o.d)&&isN(o.a),ybox:o=>isS(o.d)&&D.test(o.d)&&isN(o.a),lists:o=>isS(o.n)&&o.n.length<=60,rewards:o=>isS(o.from)&&isS(o.to)&&isN(o.at),qbox:o=>isN(o.a)};
+  const ids={};for(const p of Object.keys(m)){const a=p.split('/');if(a[0]==='home'&&R[a[1]]&&a[2])ids[a[1]+'/'+a[2]]=1;}
+  for(const k of Object.keys(ids)){const[c,id]=k.split('/');let o=JSON.parse(JSON.stringify(((all.home||{})[c]||{})[id]??null));
+    for(const[p,v]of Object.entries(m)){const a=p.split('/');if(a[0]!=='home'||a[1]!==c||a[2]!==id)continue;const rest=a.slice(3);if(!rest.length){o=v==null?null:JSON.parse(JSON.stringify(v));continue;}if(o==null)o={};let q=o;for(const x of rest.slice(0,-1))q=q[x]??={};if(v==null)delete q[rest.at(-1)];else q[rest.at(-1)]=v;}
+    if(o!=null&&!R[c](o))console.error('資料庫規則會擋下這筆：home/'+k+' '+JSON.stringify(o).slice(0,160));}}catch(e){console.error('規則檢查出錯',e);}}
+/* ===== 家庭版優化：備份還原、金額遮住、清單獎勵入口、行事曆、每月小結、小孩模式 ===== */
+const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const LSS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const KIDN=()=>'小澈';
+
+/* ---------- A 完整備份與還原 ---------- */
+const bkLast=()=>(S.mine&&S.mine.bk)||'';
+const bkDue=()=>bkLast().slice(0,7)<ymNow()&&LSG('kk-bkskip')!==ymNow();
+function bkMake(){return{app:'kakeibo',v:1,at:new Date().toISOString(),by:me,home:clean.raw||S.home||{},mine:S.mine||{}};}
+const BKC=['tx','claims','lists','rewards','years','ybox','qbox','goals','items','cards'];
+// 只補回「現在沒有」的資料，現在的資料一筆都不改、不刪
+function bkPlan(j){
+  const out={},cnt={},cur=clean.raw||S.home||{};
+  const addC=(c,src,curC,base,chk)=>{if(!src||typeof src!=='object'||Array.isArray(src))return;
+    const ok=chk?clean({[c]:src})[c]||{}:src;
+    for(const[id,v]of Object.entries(ok)){if(!/^[\w-]{1,80}$/.test(id))continue;const has=curC&&curC[id];
+      if(!has){out[base+id]=v;cnt[c]=(cnt[c]||0)+1;}
+      else if(c==='goals'&&v.log&&typeof v.log==='object'){for(const[li,lv]of Object.entries(v.log))if(!(has.log||{})[li]&&lv&&Number.isFinite(+lv.a)&&/^[\w-]{1,80}$/.test(li)){out[base+id+'/log/'+li]=lv;cnt.goals=(cnt.goals||0)+1;}}}};
+  for(const c of BKC)addC(c,j.home[c],cur[c],'home/'+c+'/',true);
+  if(j.mine&&typeof j.mine==='object'&&(!j.by||j.by===me))for(const c of['tx','goals'])addC(c,j.mine[c],(S.mine||{})[c],'mine/'+uid+'/'+c+'/',c==='tx');
+  return{out,cnt,n:Object.keys(out).length};}
+const BKN={tx:'筆帳',claims:'筆代墊',lists:'個清單項目',rewards:'張獎勵卡',years:'個預存',ybox:'筆預留金',qbox:'筆待補',goals:'個存錢罐紀錄',items:'個分類',cards:'張卡片'};
+async function bkRead(file){
+  if(file.size>30e6)return toast('檔案太大，不像家用的備份檔');
+  let j;try{j=JSON.parse(await file.text());}catch(e){return toast('這個檔案打不開，請選「家用備份」的檔案');}
+  if(!j||j.app!=='kakeibo'||!j.home||typeof j.home!=='object')return toast('這不是家用的備份檔');
+  const p=bkPlan(j);if(!p.n)return toast('備份裡的資料現在都還在，不用補');
+  const d=Object.entries(p.cnt).map(([c,n])=>n+' '+(BKN[c]||'筆')).join('、');
+  if(!confirm(`這份備份是 ${String(j.at||'').slice(0,10)} 存的。\n會把現在沒有的 ${d} 補回來。\n現在的資料不會被改掉，也不會被刪掉。\n\n要補回嗎？`))return;
+  const keys=Object.keys(p.out);for(let i=0;i<keys.length;i+=400){const m={};keys.slice(i,i+400).forEach(k=>m[k]=p.out[k]);await write(m);}
+  toast('補回來了：'+d);}
+const bkBanner=()=>bkDue()?`<div class="ibn bkn"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="9" width="26" height="24" rx="4" fill="#FFF6E4" stroke="#6B4A36" stroke-width="2.4"/><path d="M13 9v8h14V9" fill="none" stroke="#6B4A36" stroke-width="2.4" stroke-linejoin="miter"/><path d="M14 25l4 4 8-9" fill="none" stroke="#7FA36B" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square"/></svg><span><b>這個月還沒備份</b><small>存一份到手機，舊帳更安心</small></span><button class="link" data-a="bkup">備份</button><button class="link s" data-a="bkskip" aria-label="這個月先不要">先不要</button></div>`:'';
+
+/* ---------- C 金額遮住 ---------- */
+let hideAmt=LSG('kk-hide')==='1';
+const HIDEP=new Set(['home','month','list','mine','bills','keep','goals','goal','years','claim','card','rewards','share','plan']);
+const AMT=/\d{1,3}(,\d{3})+|(?<![\d\/.:-])\d{3,}(?!\s*年)(?![\d\/:-])/;
+function markAmt(){const root=document.getElementById('app');if(!root)return;for(const e of root.querySelectorAll('header *,main *')){if(e.closest('input,textarea,select,.amt,svg'))continue;if(e.hasAttribute('data-n')||(!e.children.length&&AMT.test(e.textContent)))e.classList.add('amt');}}
+const EYE=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M2 12 L7 6.5 L17 6.5 L22 12 L17 17.5 L7 17.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/>${on?'<path d="M4 20 L20 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>':''}</svg>`;
+
+/* ---------- E 加到 iPhone 行事曆 ---------- */
+function icsText(){
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//kakeibo//zh-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:家用繳費'],st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const tx=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,' ');
+  const nd=d=>{const x=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)+1);return ymd(x).replace(/-/g,'');};
+  const ev=(id,d,t,rr)=>{if(!/^\d{4}-\d\d-\d\d$/.test(d))return;L.push('BEGIN:VEVENT','UID:'+id+'@kakeibo.family','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+d.replace(/-/g,''),'DTEND;VALUE=DATE:'+nd(d),'SUMMARY:'+tx(t));if(rr)L.push('RRULE:'+rr);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(t),'TRIGGER:-PT15H','END:VALARM','END:VEVENT');};
+  let n=0;
+  for(const x of liveItems())if(x.due){const dd=+x.due;ev('item-'+x.id,onDay(ymNow(),dd),'繳'+x.n,'FREQ=MONTHLY;BYMONTHDAY='+(dd>=29?-1:dd));n++;}
+  for(const b of bills())if(b.k==='c'&&!b.ok){ev('card-'+b.id,b.d,'繳'+b.n+'卡費','FREQ=MONTHLY;BYMONTHDAY='+(+b.d.slice(8)>=29?-1:+b.d.slice(8)));n++;}
+  for(const y of years()){if(!y.nx)continue;if(y.ln){ev('year-'+y.id+'-'+y.nx,y.nx,'預存到期：'+y.n);n++;continue;}
+    const ms=typeof yms==='function'?yms(y):[];if(ms.length>1){for(const[m]of ms){const d=y.nx.slice(0,4)+'-'+p2(m)+y.nx.slice(7);ev('year-'+y.id+'-m'+m,d<y.nx?(+y.nx.slice(0,4)+1)+d.slice(4):d,'預存到期：'+y.n,'FREQ=YEARLY');n++;}}
+    else{ev('year-'+y.id,y.nx,'預存到期：'+y.n,'FREQ=YEARLY');n++;}}
+  L.push('END:VCALENDAR');return{t:L.join('\r\n'),n};}
+
+/* ---------- F 每月家庭小結 ---------- */
+function sumCard(){
+  const pm=ymAdd(ymNow(),-1),day=+ymd().slice(8);if(day>7||LSG('kk-sum')===pm)return'';
+  const st=stat(pm);if(!st.all&&!st.bud)return'';
+  const fs=famStat(pm),sv=list(S.home.goals).reduce((t,g)=>t+list(g.log).filter(l=>String(l.d||'').startsWith(pm)).reduce((u,l)=>u+(+l.a||0),0),0),got=!!(S.home.rewards||{})['fam-'+pm],m=+pm.slice(5);
+  const left=st.bud-st.all;
+  return`<section class="card col sumc"><div class="sumh"><h2>${m} 月家庭小結</h2><button class="link s" data-a="sumok">知道了</button></div>
+  <div class="sumr"><span>家用花了</span><b>${f(st.all)}</b></div>${st.bud?`<div class="sumr"><span>${left>=0?'比預算省下':'超過預算'}</span><b class="${left>=0?'ok':'red'}">${f(Math.abs(left))}</b></div>`:''}
+  <div class="sumr"><span>有記帳的天數</span><b>${fs.d} / ${fs.all} 天</b></div>${sv?`<div class="sumr"><span>存進存錢罐</span><b>${f(sv)}</b></div>`:''}
+  <p class="sub s">${got?'每天都記帳又沒超支，你們拿到家庭獎勵卡了！':fs.d===fs.all?'每天都有記帳，很棒。':`漏記 ${fs.all-fs.d} 天，這個月一起補上。`}</p></section>`;}
+
+/* ---------- G 小孩模式 ---------- */
+let kidOn=LSG('kk-kid')==='1';
+P.kid=function(){const L=lists('school'),A=L.filter(x=>!x.done).sort((a,b)=>(a.at||0)-(b.at||0)),D=L.filter(x=>x.done);
+  return`<header class="kh phd thr2"><div class="thr"><h1>${KIDN()}的小天地</h1><i></i></div></header><main>
+  <button class="kidgo" data-a="kidhouse"><img src="${FAMP}" alt=""><span><b>去小屋玩</b><small>看看掐比和姆姆在做什麼</small></span></button>
+  <section class="card col"><h2>要帶去學校的</h2><div class="lsadd"><input id="lsn" maxlength="30" placeholder="例如：美勞用具"><button class="btn" data-a="kidadd">加</button></div>
+  ${A.length?A.map(x=>`<div class="lsr"><button class="lsb" data-a="lsck:${x.id}" aria-label="帶好了"><i></i></button><span>${esc(x.n)}</span></div>`).join(''):'<p class="sub">目前沒有要帶的東西</p>'}
+  ${D.length?`<h3 class="sub s" style="margin-top:8px">帶好了</h3>`+D.slice(0,8).map(x=>`<div class="lsr done"><button class="lsb on" data-a="lsck:${x.id}" aria-label="還沒帶">${TK}</button><span>${esc(x.n)}</span></div>`).join(''):''}</section>
+  <button class="link kidx" data-a="kidexit">大人用</button></main>`;};
+
+/* ---------- B 更新資料庫規則 ---------- */
+P.rules=function(){const e=ui.mails||(ui.mails=['','']);const my=auth&&auth.au&&auth.au.currentUser&&auth.au.currentUser.email;if(my&&!e[0]&&!e[1]){e[me==='h'?1:0]=my;}
+  const ok=e.every(x=>/^[^\s@'"\\]+@[^\s@'"\\]+\.[^\s@'"\\]+$/.test(x.trim()));
+  return head('更新資料庫規則',go('set','回設定'))+`<main><p>新版規則會多檢查一件事：每筆帳一定要有日期和金額，清單一定要有名稱。壞掉的資料從資料庫這一層就擋下來。</p>
+  <section class="card col"><h2>1. 填兩個人登入的 Email</h2><p class="s sub">只用來產生規則，不會存起來。</p><input type="email" aria-label="KaKa 的 Email" placeholder="KaKa 的 Email" data-c="ml:0" value="${esc(e[0])}"><input type="email" aria-label="Jen 的 Email" placeholder="Jen 的 Email" data-c="ml:1" value="${esc(e[1])}">${ok?`<div class="code">${esc(rulesText(e))}</div><button class="chip" data-a="copy:rules">複製規則</button>`:'<p class="s sub">兩個 Email 都填好，規則就會出現。</p>'}</section>
+  <section class="card col"><h2>2. 貼到 Firebase</h2><ol><li>用電腦打開 Firebase 後台，選 kakeibo 這個專案</li><li>左邊選 Realtime Database，上面點「規則」</li><li>把原本的內容全部刪掉，貼上剛剛複製的規則</li><li>按「發布」</li><li>回來兩支手機各記一筆試試，能存就完成了</li></ol><p class="s sub">Email 要跟現在登入用的一模一樣，不然會進不來。</p></section></main>`;};
+
+/* ---------- 每次畫面完成後 ---------- */
+{const s6=skin;skin=function(pg,was){const r=s6(pg,was);const m=document.querySelector('#app main');
+  document.body.classList.toggle('kidm',kidOn);
+  if(pg==='home'&&m&&!kidOn){
+    const th=document.querySelector('#app header .thr .thg');if(th&&!document.querySelector('.eyeb'))th.insertAdjacentHTML('beforebegin',`<button class="thg eyeb" data-a="hide" aria-label="${hideAmt?'顯示金額':'遮住金額'}">${EYE(hideAmt)}</button>`);
+    const z=m.querySelector('.zl');const nL=list(S.home.lists).filter(x=>!x.done).length,nR=rwOpen();
+    const q=`<div class="lrq"><button data-a="go:lists"><b>清單</b><small>${nL?nL+' 件還沒做':'都做好了'}</small></button><button data-a="go:rewards"><b>獎勵卡</b><small>${nR?nR+' 張可以用':'送一張給 '+NAME[OTHER()]}</small></button></div>`;
+    if(z)z.insertAdjacentHTML('afterend',q);
+    const top=sumCard()+bkBanner();if(top)m.insertAdjacentHTML('afterbegin',top);}
+  if(pg==='set'&&m){const c=m.querySelector('[data-a="csv"]');if(c)c.insertAdjacentHTML('afterend',`<section class="card col"><h2>備份與還原</h2><p class="sub s">上次備份：${bkLast()?md(bkLast()):'還沒備份過'}。備份檔有全家的帳和你自己的零用，請存在自己的「檔案」或 iCloud，不要傳到群組。補回時只會補「現在沒有的」，不會改掉或刪掉現在的資料。</p><div class="chips c2"><button class="chip" data-a="bkup">存一份備份</button><button class="chip" data-a="bkres">從備份補回</button></div><input type="file" id="bkf" data-f="bk" accept=".json,application/json" hidden></section>
+    <button class="strip" data-a="hide"><span>遮住金額</span><span class="s">${hideAmt?'目前遮住中，按一下顯示':'旁邊有人時用'}</span></button><button class="strip" data-a="go:lists"><span>清單</span><span class="s">採買、待辦、學校用品</span></button><button class="strip" data-a="go:rewards"><span>獎勵卡</span><span class="s">送卡、看收到的卡</span></button><button class="strip" data-a="go:rules"><span>更新資料庫規則</span><span class="s">多一層保護</span></button><button class="strip" data-a="kidon"><span>${KIDN()}用的畫面</span><span class="s">只有學校清單和小屋</span></button>`);}
+  if(pg==='bills'&&m&&!m.textContent.includes('暫時打不開'))m.insertAdjacentHTML('beforeend','<button class="strip" data-a="ics"><span>加到 iPhone 行事曆</span><span class="s">到期前一天早上 9 點提醒</span></button>');
+  if(pg==='house'&&kidOn&&m&&!document.querySelector('.kidb'))document.getElementById('app').insertAdjacentHTML('beforeend','<button class="kidb" data-a="go:kid">回我的清單</button>');
+  document.body.classList.toggle('hideamt',hideAmt&&HIDEP.has(pg)&&!kidOn);
+  if(hideAmt&&HIDEP.has(pg))markAmt();
+  return r;};}
 const plans=ym=>list(S.home.tx).filter(t=>t.n>1&&part(t,ym)>0).map(t=>{const i=ymDiff(ym,t.d.slice(0,7)),e=Math.floor(t.a/t.n);return{...t,now:part(t,ym),left:e*(t.n-1-i)};}).sort((a,b)=>b.now-a.now);
 const eachText=()=>{const D=ui.D;if(!(D.n>1))return'填要分幾個月';return`從 ${+D.d.slice(5,7)} 月開始，每個月算 ${f(Math.floor(D.a/D.n))}，共 ${D.n} 個月。金額請填總額${D.pay==='split'?'，有手續費就加進去':''}。`;};
 const okPick=x=>x.pick.way&&(x.pick.way==='skip'||(Number(x.pick.a)>0&&(x.pick.way!=='home'||x.pick.c)));
@@ -1277,8 +1390,8 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg|
 const claimText=a=>'店裡代墊請款\n'+a.map(x=>`${md(x.d)} ${x.m||'採購'} ${f(x.a)}（${NAME[x.w]}先付${x.bill?'':'，沒發票'}）`).join('\n')+`\n合計 ${f(sum(a))}`;
 function parseConfig(s){const c={};for(const k of['apiKey','authDomain','databaseURL','projectId','storageBucket','messagingSenderId','appId']){const m=s.match(new RegExp('["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']'));if(m)c[k]=m[1];}return{c,miss:['apiKey','authDomain','databaseURL','projectId','appId'].filter(k=>!c[k])};}
 function rulesText(e){
-  const q=e.map(x=>`auth.token.email === '${x.trim().toLowerCase()}'`).join(' || '),F=`auth != null && auth.token.email_verified === true && (${q})`,own=`auth != null && root.child('keys').child($key).val() === auth.uid`;
-  return JSON.stringify({rules:{'.read':false,'.write':false,home:{'.read':F,'.write':F},mine:{$uid:{'.read':`auth.uid === $uid && ${F}`,'.write':`auth.uid === $uid && ${F}`}},
+  const TXV="newData.child('d').isString() && newData.child('d').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('a').isNumber()",q=e.map(x=>`auth.token.email === '${x.trim().toLowerCase()}'`).join(' || '),F=`auth != null && auth.token.email_verified === true && (${q})`,own=`auth != null && root.child('keys').child($key).val() === auth.uid`;
+  return JSON.stringify({rules:{'.read':false,'.write':false,home:{'.read':F,'.write':F,tx:{$id:{'.validate':TXV}},claims:{$id:{'.validate':TXV}},ybox:{$id:{'.validate':TXV}},lists:{$id:{'.validate':"newData.child('n').isString() && newData.child('n').val().length <= 60"}},rewards:{$id:{'.validate':"newData.child('from').isString() && newData.child('to').isString() && newData.child('at').isNumber()"}},qbox:{$id:{'.validate':"newData.child('a').isNumber()"}}},mine:{$uid:{'.read':`auth.uid === $uid && ${F}`,'.write':`auth.uid === $uid && ${F}`}},
     keys:{$key:{'.read':`data.val() === auth.uid && ${F}`,'.write':`${F} && (!data.exists() || data.val() === auth.uid)`,'.validate':`$key.length >= 24 && newData.val() === auth.uid`}},
     drop:{$key:{'.read':own,$id:{'.write':`(${own}) || (!data.exists() && newData.exists() && root.child('keys').child($key).exists())`,'.validate':'newData.hasChildren()',
       t:{'.validate':'newData.isString() && newData.val().length <= 600'},n:{'.validate':'newData.isString() && newData.val().length <= 120'},a:{'.validate':'(newData.isString() && newData.val().length <= 30) || newData.isNumber()'},$other:{'.validate':false}}}}}},null,2);
@@ -1478,6 +1591,16 @@ rwfam(){const v=prompt('月底達成時，家庭獎勵卡要寫什麼？例如�
 });
 {const s2=A.save;A.save=function(...a){const ls=ui.D&&!ui.D.id&&ui.D.ls;const r=s2.apply(A,a);if(ls&&ui.page!=='add')write({[`home/lists/${ls}/tx`]:1});return r;};}
 A.reload=()=>location.reload();
+A.hide=()=>{hideAmt=!hideAmt;LSS('kk-hide',hideAmt?'1':null);draw(true);toast(hideAmt?'金額遮住了，再按一次就會顯示':'金額顯示了');};
+A.bkup=()=>{const d=bkMake();shareFile('家用備份_'+ymd()+'.json',JSON.stringify(d),'application/json');write({['mine/'+uid+'/bk']:ymd()},'備份好了。請存到「檔案」或 iCloud，不要傳到群組');};
+A.bkres=()=>{const e=document.getElementById('bkf');e&&e.click();};
+A.bkskip=()=>{LSS('kk-bkskip',ymNow());draw(true);};
+A.sumok=()=>{LSS('kk-sum',ymAdd(ymNow(),-1));draw(true);};
+A.ics=()=>{const{t,n}=icsText();if(!n)return toast('目前沒有要繳的項目');if(/iPhone|iPad/.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);return;}shareFile('家用繳費.ics',t,'text/calendar');};
+A.kidon=()=>{if(!confirm(`切換成${KIDN()}用的畫面？\n只會看到學校清單和小屋，看不到任何金額。\n要回來時按最下面的「大人用」。`))return;kidOn=true;LSS('kk-kid','1');open('kid');};
+A.kidexit=()=>{const a=12+Math.floor(Math.random()*8),b=6+Math.floor(Math.random()*4),v=prompt(`大人才能離開：${a} × ${b} = ?`);if(v===null)return;if(+String(v).trim()!==a*b)return toast('答案不對喔');kidOn=false;LSS('kk-kid',null);open('home');};
+A.kidhouse=()=>open('house');
+A.kidadd=()=>{ui.lt='school';A.lsadd();};
 /* ---------- 小屋 ---------- */
 const HOUSE=(()=>{const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NM={k:'媽媽',h:'爸爸',c:'小孩',a:'掐比',b:'姆姆'},bn={a:0,b:1};let tab='',hs,LB=null,seenL='',dirty=0;
@@ -1520,7 +1643,7 @@ const life2=()=>{if(!hs)return;const L=list(S.home.lists).filter(x=>!x.done);hs.
 const wxUp=()=>wxGet().then(w=>{wxNow=w;tint()});
 setInterval(()=>{if(tab!=='house'||!hs)return;const h=new Date().getHours(),n=h>=18||h<6;if(aN!==null&&n!==aN)setN(n);aN=n;wxUp()},60000);
 const cut=s=>s.length>10?s.slice(0,10)+'…':s;
-const said=k=>{if(night||Math.random()<.35)return pick((night?LNN:LN)[k]);const L=list(S.home.lists).filter(x=>!x.done),o=[];
+const said=k=>{if(night||Math.random()<.35||document.body.classList.contains('kidm'))return pick((night?LNN:LN)[k]);const L=list(S.home.lists).filter(x=>!x.done),o=[];
  if(k!=='c'){const t=ymd();if(!list(S.home.tx).some(x=>x.by===k&&x.d===t))o.push('今天還沒記帳喔');const b=L.find(x=>x.t==='buy');if(b)o.push('記得買'+cut(b.n));const d=dueIn(3)[0];if(d)o.push(cut(d.n)+'快到期了');const td=L.find(x=>x.t==='todo');if(td)o.push('別忘了'+cut(td.n));}
  else{const s=L.find(x=>x.t==='school');if(s)o.push('我要帶'+cut(s.n)+'去學校');}
  return o.length?pick(o):pick(LN[k]);};
@@ -1576,7 +1699,7 @@ el.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(!i)return;cons
   else if(k==='en')ui.E[a].n=v;else if(k==='eb'){t.value=ui.E[a].b=v.replace(/\D/g,'').slice(0,8);document.getElementById('tot').textContent=f(sum(ui.E,'b'));}
   else if(k==='eu')t.value=ui.E[a].due=v.replace(/\D/g,'').slice(0,2);else if(k==='kn')ui.K.n=v;else if(k==='kb')ui.K.b=v;else if(k==='kc')t.value=ui.K.cl=v.replace(/\D/g,'').slice(0,2);else if(k==='kp')t.value=ui.K.pd=v.replace(/\D/g,'').slice(0,2);else if(k==='ke')t.value=ui.K.e=v.replace(/\D/g,'').slice(0,4);else if(k==='gn')ui.F.n=v;else if(k==='gds')ui.F.ds=v;else if(k==='gdt')ui.F.dt=v;else if(k==='gg')t.value=ui.F.g=v.replace(/\D/g,'').slice(0,9);
   else if(k==='pa'){t.value=v.replace(/\D/g,'').slice(0,8);ui.pick[a]={...(ui.pick[a]||{}),a:t.value};}});
-el.addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='inv'){const x=t.files[0];t.value='';if(x)importFile(x);return;}if(t.dataset.f==='old'){const x=t.files[0];t.value='';if(x)pickOld(x);return;}const c=t.dataset.c;if(!c)return;const[k,a]=c.split(':');if(CH[k])return CH[k](t,a);
+el.addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='bk'){const x=t.files[0];t.value='';if(x)bkRead(x);return;}if(t.dataset.f==='inv'){const x=t.files[0];t.value='';if(x)importFile(x);return;}if(t.dataset.f==='old'){const x=t.files[0];t.value='';if(x)pickOld(x);return;}const c=t.dataset.c;if(!c)return;const[k,a]=c.split(':');if(CH[k])return CH[k](t,a);
   if(k==='pc'){ui.pick[a]={...(ui.pick[a]||{}),way:'home',c:t.value};draw(true);}else if(k==='mb')write({[`mine/${uid}/budget`]:Number(t.value.replace(/\D/g,''))||0});else if(k==='bd'){const m=t.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/),ok=m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31;if(t.value.trim()&&!ok){t.value=bdTxt(a);return toast('生日這樣填：4/14');}write({['home/house/bd/'+a]:ok?p2(+m[1])+'-'+p2(+m[2]):null},'存好了');}else if(k==='ml'){ui.mails[a]=t.value;setTimeout(()=>draw(),0);waiting=true;}else if(k==='cfg'){ui.cfg=t.value;waiting=true;}});
 el.addEventListener('focusout',()=>setTimeout(()=>{if(waiting)draw();},150));
 el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nn')A.na();});
